@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.pytest_cache/
+results/.mpl/
+.venv/
+venv/
+.vscode/
+.trae/
+.idea/
+*.gwr

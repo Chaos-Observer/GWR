@@ -1,0 +1,74 @@
+# GWR：Grow–Wither–Residual
+
+**凋零 = 压缩，生长 = 解压。** 一个从“能不能把信息压缩成公式，解压就是求解”出发的图像压缩实验框架。
+
+核心原则：**设计时先定义“生长”（解码端能复现什么），再定义“凋零”（编码端可以丢什么）。**
+凋零规则只依赖已经生长出来的数据，所以解码端能自己复现，不用存掩码。
+
+## 当前结果（v2，23 张测试图）
+
+| 对比对象 | 有损：相同 PSNR 下的码率差（中位数） | 无损：GWR 更小的张数 |
+|---|---|---|
+| JPEG | **−47.5%** | — |
+| JPEG2000 | **−16.0%** | 22/23 |
+| WebP | **−12.2%** | 11/23 |
+| AVIF | +9.9% | — |
+| PNG | — | 21/23 |
+
+- 有损对比只用 PSNR，区间 28–46 dB；负数表示 GWR 更省。
+- 23 张图全部逐像素无损还原。
+- 平均编码 0.26 秒、解码 0.11 秒（512 级别尺寸，numba）。
+
+![率失真曲线](results/v2/rd_curves.png)
+
+## 快速开始
+
+```bash
+pip install -r requirements.txt
+```
+
+```python
+import numpy as np
+from PIL import Image
+from gwr import wither, grow
+
+img = np.array(Image.open("photo.png").convert("RGB"))
+
+data = wither(img)            # 无损
+assert (grow(data) == img).all()
+
+data = wither(img, delta=8)   # 有损，delta 是像素域量化步长，越大越小越糊
+rec = grow(data)
+```
+
+`mode` 参数：`"auto"`（默认，按率失真代价自动选）、`"wavelet"`、`"spatial"`。
+
+## 复现实验
+
+```bash
+python tests/test_roundtrip.py      # 往返测试
+python experiments/run_v1.py        # v1：凋零掩码建模对比、分形不动点 → results/v1/
+python experiments/run_v2.py        # v2：无损、率失真、BD-rate、消融 → results/v2/
+```
+
+## 文档
+
+| 文档 | 内容 |
+|---|---|
+| [01 缘起与理论](docs/01-origin-and-theory.md) | 原始讨论梳理、理论边界、对原讨论的纠错 |
+| [02 架构说明](docs/02-architecture.md) | 编解码流程、码流格式、熵编码内核、目录结构 |
+| [03 v1 实验报告](docs/03-v1-report.md) | 5 种凋零掩码建模、分形不动点、渐进生长 |
+| [04 v2 实验报告](docs/04-v2-report.md) | 23 张图、对比 5 种编码器、逐项消融 |
+| [05 路线图](docs/05-roadmap.md) | 已完成与下一步 |
+
+## 主要发现
+
+1. **固定种子的生命游戏没有压缩价值**，规则必须由数据驱动，且只能依赖已解码数据。
+2. **凋零掩码不是瓶颈**：码流大头在保留下来的系数的数值上。
+3. **收益最大的是“多种生长模型 + 自动选择”**：无损小 8%、有损省 10%，比所有上下文优化加起来还多。
+4. **分形适合演示“解压就是求不动点”**，但压缩效率不如小波。
+
+## 局限
+- 有损只用 PSNR 评测；测试图来自 scikit-image，长边缩到 512。
+- 调色板/大色块类图像（UI、棋盘格、分形）明显输给 WebP，因为还没有调色板和块复制模式。
+- 研究原型，码流格式不稳定，不适合生产使用。

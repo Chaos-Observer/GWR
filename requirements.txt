@@ -1,0 +1,5 @@
+numpy>=2.0
+numba>=0.60
+pillow>=10.0      # 对比基线：PNG / JPEG / WebP / JPEG2000 / AVIF
+scikit-image>=0.24  # 测试图
+matplotlib>=3.8

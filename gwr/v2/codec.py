@@ -1,0 +1,201 @@
+"""GWR v2：凋零(压缩) / 生长(解压) 编解码器。
+
+架构：
+  颜色变换(YCoCg-R 无损 / YCoCg 有损) -> 对称填充到 2^L 倍数 -> 小波(5/3 无损 | 9/7 有损)
+  -> 凋零：死区量化(rounding 可调)，量化为 0 即凋零
+  -> 熵编码：kernel.code_band，凋零掩码由解码端可复现的因果 CA 上下文预测
+  -> 生长：由粗到细逐子带解码 + 自适应重建偏移 + 逆变换
+  -> 兜底：编码结果大于原始数据时直接存原始数据（随机噪声等）
+另有像素域生长路径（spatial.py，MED 预测 + 上下文残差，适合屏幕内容/分形图案），
+mode="auto" 时按 J = MSE + λ·bpp 在两条路径间选择（无损时直接比体积）。
+"""
+import struct
+import numpy as np
+
+from . import kernel as K
+from . import spatial as S
+from . import transform as T
+
+ALL_FLAGS = K.F_ACT | K.F_PARENT | K.F_DUAL | K.F_MAGCTX | K.F_SIGN
+HDR = "<HHBBBBBff"          # H W C levels lossless flags raw delta rounding
+
+DEFAULT = dict(flags=ALL_FLAGS, rounding=0.38, chroma=1.6, adapt_offset=True, raw_fallback=True)
+
+
+def _channels_fwd(img, lossless):
+    if img.ndim == 2:
+        return [img.astype(np.int64 if lossless else np.float64)]
+    return T.ycocg_r_fwd(img) if lossless else T.ycocg_fwd_f(img)
+
+
+def _channels_inv(ch, lossless, h, w):
+    ch = [c[:h, :w] for c in ch]
+    if len(ch) == 1:
+        out = ch[0]
+    else:
+        out = T.ycocg_r_inv(ch) if lossless else T.ycocg_inv_f(ch)
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
+def _ctx(level, orient, ci):
+    chroma = 1 if ci > 0 else 0
+    bclass = min(level - 1, 3) * 4 + orient + 16 * chroma
+    bgrp = (8 + chroma) if orient == 0 else min(level - 1, 3) + 4 * chroma
+    return bclass, bgrp, orient
+
+
+def _code_all(enc, Q, levels, flags, P, st, buf):
+    empty = np.zeros((0, 0), dtype=np.int64)
+    for ci, q in enumerate(Q):
+        prev = {}
+        for name, lv, o, sl in T.bands(q.shape, levels):
+            bq = np.ascontiguousarray(q[sl]) if enc else np.zeros(q[sl].shape, np.int64)
+            par = prev.get((lv + 1, o), empty)
+            bc, bg, so = _ctx(lv, o, ci)
+            K.code_band(enc, bq, par, bc, bg, so, P, st, buf, flags)
+            if not enc:
+                q[sl] = bq
+            if o:
+                prev[(lv, o)] = np.abs(bq)
+
+
+LAMBDA = 2 * np.log(2) / 12          # 高码率近似下 dD/dR，J = MSE + LAMBDA*delta^2*bpp
+
+
+def _spatial(img, bound):
+    """像素域路径编码；返回 (码流, 重建图)。"""
+    h, w = img.shape[:2]
+    chans = _channels_fwd(img, True)
+    st, buf = K.new_encoder(img.size * 8 + 4096)
+    P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
+    recs, empty = [], np.zeros((0, 0), np.int64)
+    luma_E = empty
+    for ci, ch in enumerate(chans):
+        x = np.ascontiguousarray(ch)
+        rec, E = np.zeros_like(x), np.zeros_like(x)
+        S.code_plane(True, x, rec, E, luma_E if ci else empty, ci, bound, P, st, buf)
+        if ci == 0:
+            luma_E = E
+        recs.append(rec)
+    n = K.finish(st, buf)
+    out = np.clip(recs[0] if len(recs) == 1 else T.ycocg_r_inv(recs), 0, 255).astype(np.uint8)
+    return bytes(buf[:n]), out
+
+
+def _spatial_dec(body, h, w, C, bound):
+    st, buf = K.new_decoder(body)
+    P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
+    recs, empty = [], np.zeros((0, 0), np.int64)
+    luma_E = empty
+    for ci in range(C):
+        rec, E = np.zeros((h, w), np.int64), np.zeros((h, w), np.int64)
+        S.code_plane(False, empty, rec, E, luma_E if ci else empty, ci, bound, P, st, buf)
+        if ci == 0:
+            luma_E = E
+        recs.append(rec)
+    return np.clip(recs[0] if C == 1 else T.ycocg_r_inv(recs), 0, 255).astype(np.uint8)
+
+
+def wither(img, delta=0.0, mode="auto", **opt):
+    """凋零（压缩）。delta=0 无损；delta>0 为像素域量化步长。
+    mode: "wavelet" 小波生长 | "spatial" 像素域生长 | "auto" 按率失真代价自动选择。"""
+    img = np.asarray(img)
+    if img.ndim == 3:
+        img = img[..., :3]
+    if mode == "wavelet":
+        return _wither_wavelet(img, delta, **opt)
+    h, w = img.shape[:2]
+    C = 1 if img.ndim == 2 else 3
+    bound = 0 if delta <= 0 else max(0, int(round((delta - 1) / 2)))
+    sb, srec = _spatial(img, bound)
+    sdata = struct.pack(HDR, h, w, C, 0, int(delta <= 0), 0, 2, float(bound), 0.0) + sb
+    if mode == "spatial":
+        return sdata
+    wdata = _wither_wavelet(img, delta, **opt)
+    if delta <= 0:
+        return sdata if len(sdata) < len(wdata) else wdata
+    n = h * w
+    lam = LAMBDA * delta ** 2
+    jw = ((grow(wdata).astype(float) - img) ** 2).mean() + lam * len(wdata) * 8 / n
+    js = ((srec.astype(float) - img) ** 2).mean() + lam * len(sdata) * 8 / n
+    return sdata if js < jw else wdata
+
+
+def _wither_wavelet(img, delta=0.0, **opt):
+    o = {**DEFAULT, **opt}
+    img = np.asarray(img)
+    if img.ndim == 3:
+        img = img[..., :3]
+    h, w = img.shape[:2]
+    C = 1 if img.ndim == 2 else 3
+    lossless = delta <= 0
+    levels = o.get("levels") or T.auto_levels(h, w)
+    flags = o["flags"]
+    chans = _channels_fwd(img, lossless)
+    Q, offs = [], []
+    for ci, ch in enumerate(chans):
+        x = T.pad_to(ch - (128 if ci == 0 else 0), levels)
+        coef = T.dwt2(x, levels, lossless)
+        if lossless:
+            Q.append(coef)
+            continue
+        g = T.band_gains(x.shape, levels, False)
+        q = np.zeros(coef.shape, np.int64)
+        for name, lv, ori, sl in T.bands(x.shape, levels):
+            step = delta * (o["chroma"] if ci else 1.0) / g[name]
+            a = np.abs(coef[sl]) / step
+            qa = np.floor(a + o["rounding"]).astype(np.int64)
+            q[sl] = np.sign(coef[sl]).astype(np.int64) * qa
+            nz = qa > 0
+            off = float((a[nz] - qa[nz]).mean()) if (o["adapt_offset"] and nz.any()) else 0.0
+            offs.append(int(np.clip(round((off + 0.5) * 64), 0, 255)))
+        Q.append(q)
+    st, buf = K.new_encoder(sum(q.size for q in Q) * 6 + 4096)
+    P = K.new_probs()
+    _code_all(True, Q, levels, flags, P, st, buf)
+    n = K.finish(st, buf)
+    body = bytes(buf[:n]) + bytes(offs)
+    raw = 0
+    if o["raw_fallback"] and len(body) >= img.size:
+        body, raw = img.tobytes(), 1
+    hdr = struct.pack(HDR, h, w, C, levels, int(lossless), flags, raw, float(delta), float(o["chroma"]))
+    return hdr + body
+
+
+def grow(data):
+    """生长（解压）。"""
+    hs = struct.calcsize(HDR)
+    h, w, C, levels, lossless, flags, raw, delta, chroma = struct.unpack(HDR, data[:hs])
+    body = data[hs:]
+    if raw == 2:
+        return _spatial_dec(body, h, w, C, int(delta))
+    if raw:
+        a = np.frombuffer(body, np.uint8)
+        return a.reshape((h, w) if C == 1 else (h, w, 3)).copy()
+    m = 1 << levels
+    H, W = -(-h // m) * m, -(-w // m) * m
+    Q = [np.zeros((H, W), np.int64) for _ in range(C)]
+    nb = len(T.bands((H, W), levels))
+    noff = 0 if lossless else nb * C
+    st, buf = K.new_decoder(body[:len(body) - noff] if noff else body)
+    _code_all(False, Q, levels, flags, K.new_probs(), st, buf)
+    offs = list(body[len(body) - noff:]) if noff else []
+    chans = []
+    for ci, q in enumerate(Q):
+        if lossless:
+            x = T.idwt2(q, levels, True)
+        else:
+            g = T.band_gains((H, W), levels, False)
+            coef = np.zeros((H, W))
+            for bi, (name, lv, ori, sl) in enumerate(T.bands((H, W), levels)):
+                step = delta * (chroma if ci else 1.0) / g[name]
+                off = offs[ci * nb + bi] / 64 - 0.5
+                qq = q[sl]
+                coef[sl] = np.sign(qq) * (np.abs(qq) + off) * step
+            x = T.idwt2(coef, levels, False)
+        chans.append(x + (128 if ci == 0 else 0))
+    return _channels_inv(chans, bool(lossless), h, w)
+
+
+def bpp(data, img):
+    return len(data) * 8 / (img.shape[0] * img.shape[1])
