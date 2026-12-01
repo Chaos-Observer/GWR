@@ -56,7 +56,18 @@ def test_near_lossless_bound():
         assert np.abs(rec.astype(int) - img).max() <= (d - 1) // 2
 
 
+def test_v3_preproc():
+    from gwr import v3
+    for img in _imgs():
+        c = v3.wither(img)
+        rec = v3.grow(c)
+        assert rec.shape == img.shape and (rec == img).all()
+        for d in (8, 16):
+            assert v3.grow(v3.wither(img, d)).shape == img.shape
+
+
 if __name__ == "__main__":
-    for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound):
+    for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
+               test_v3_preproc):
         fn()
         print("ok", fn.__name__)

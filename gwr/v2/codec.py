@@ -16,7 +16,7 @@ from . import kernel as K
 from . import spatial as S
 from . import transform as T
 
-ALL_FLAGS = K.F_ACT | K.F_PARENT | K.F_DUAL | K.F_MAGCTX | K.F_SIGN
+ALL_FLAGS = K.F_ACT | K.F_PARENT | K.F_DUAL | K.F_MAGCTX | K.F_SIGN | K.F_MANT
 HDR = "<HHBBBBBff"          # H W C levels lossless flags raw delta rounding
 
 DEFAULT = dict(flags=ALL_FLAGS, rounding=0.38, chroma=1.6, adapt_offset=True, raw_fallback=True)
@@ -111,17 +111,34 @@ def wither(img, delta=0.0, mode="auto", **opt):
     sdata = struct.pack(HDR, h, w, C, 0, int(delta <= 0), 0, 2, float(bound), 0.0) + sb
     if mode == "spatial":
         return sdata
-    wdata = _wither_wavelet(img, delta, **opt)
     if delta <= 0:
+        wdata = _wither_wavelet(img, 0, **opt)
         return sdata if len(sdata) < len(wdata) else wdata
+    wdata, wrec = _wither_wavelet(img, delta, return_rec=True, **opt)
     n = h * w
     lam = LAMBDA * delta ** 2
-    jw = ((grow(wdata).astype(float) - img) ** 2).mean() + lam * len(wdata) * 8 / n
+    jw = ((wrec.astype(float) - img) ** 2).mean() + lam * len(wdata) * 8 / n
     js = ((srec.astype(float) - img) ** 2).mean() + lam * len(sdata) * 8 / n
     return sdata if js < jw else wdata
 
 
-def _wither_wavelet(img, delta=0.0, **opt):
+def _recon_wavelet(Q, offs, levels, delta, o, h, w, C):
+    """由量化系数直接重建（不做熵解码），用于有损模式的代价评估。"""
+    nb = len(T.bands(Q[0].shape, levels))
+    chans = []
+    for ci, q in enumerate(Q):
+        g = T.band_gains(q.shape, levels, False)
+        coef = np.zeros(q.shape)
+        for bi, (name, lv, ori, sl) in enumerate(T.bands(q.shape, levels)):
+            step = delta * (o["chroma"] if ci else 1.0) / g[name]
+            off = offs[ci * nb + bi] / 64 - 0.5
+            qq = q[sl]
+            coef[sl] = np.sign(qq) * (np.abs(qq) + off) * step
+        chans.append(T.idwt2(coef, levels, False) + (128 if ci == 0 else 0))
+    return _channels_inv(chans, False, h, w)
+
+
+def _wither_wavelet(img, delta=0.0, return_rec=False, **opt):
     o = {**DEFAULT, **opt}
     img = np.asarray(img)
     if img.ndim == 3:
@@ -159,7 +176,10 @@ def _wither_wavelet(img, delta=0.0, **opt):
     if o["raw_fallback"] and len(body) >= img.size:
         body, raw = img.tobytes(), 1
     hdr = struct.pack(HDR, h, w, C, levels, int(lossless), flags, raw, float(delta), float(o["chroma"]))
-    return hdr + body
+    data = hdr + body
+    if return_rec:
+        return data, (img if raw else _recon_wavelet(Q, offs, levels, delta, o, h, w, C))
+    return data
 
 
 def grow(data):

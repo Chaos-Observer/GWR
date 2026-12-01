@@ -13,14 +13,14 @@
 import numpy as np
 from numba import njit
 
-F_ACT, F_PARENT, F_DUAL, F_MAGCTX, F_SIGN = 1, 2, 4, 8, 16
+F_ACT, F_PARENT, F_DUAL, F_MAGCTX, F_SIGN, F_MANT = 1, 2, 4, 8, 16, 32
 
 PB = 15
 PONE = 1 << PB
 TOP = 1 << 24
 NACT = 12
-CTX_SIG, CTX_GT1, CTX_GT2, CTX_PRE, CTX_SGN = 0, 1280, 1408, 1536, 4000
-NCTX = 4096
+CTX_SIG, CTX_GT1, CTX_GT2, CTX_PRE, CTX_MANT, CTX_SGN = 0, 1280, 1408, 1536, 4096, 6144
+NCTX = 8192
 
 
 def new_probs():
@@ -140,7 +140,6 @@ def _blen(v):
         n += 1
     return n
 
-
 @njit(cache=True)
 def code_band(enc, q, par, bclass, bgrp, sorient, P, st, buf, flags):
     """q: (bh,bw) int64 量化系数（解码时原地写入）；par: 父子带 |q|（无父则 shape (0,0)）。"""
@@ -183,7 +182,14 @@ def code_band(enc, q, par, bclass, bgrp, sorient, P, st, buf, flags):
                     k = i
                     rv = 1
                     for j in range(k - 1, -1, -1):
-                        rv = (rv << 1) | _bypass(st, buf, (r >> j) & 1 if enc else 0, enc)
+                        bb = (r >> j) & 1 if enc else 0
+                        pos = k - 1 - j
+                        if (flags & F_MANT) and pos < 2:
+                            # 最高两位用上下文：同一位平面内，邻域活动度强的系数更容易出 1
+                            bb = _bit(st, buf, P, CTX_MANT + pos * NACT + mq, bb, enc, dual)
+                        else:
+                            bb = _bypass(st, buf, bb, enc)
+                        rv = (rv << 1) | bb
                     v = rv + 2
                 else:
                     v = 2

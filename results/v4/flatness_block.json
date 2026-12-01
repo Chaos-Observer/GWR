@@ -1,0 +1,140 @@
+[
+ {
+  "image": "camera",
+  "cat": "自然-灰度",
+  "dR_block": 1.1168872988605125,
+  "blocks": 64
+ },
+ {
+  "image": "moon",
+  "cat": "自然-灰度",
+  "dR_block": 1.068204805049991,
+  "blocks": 64
+ },
+ {
+  "image": "astronaut",
+  "cat": "自然-彩色",
+  "dR_block": 0.36625761252146727,
+  "blocks": 64
+ },
+ {
+  "image": "coffee",
+  "cat": "自然-彩色",
+  "dR_block": 0.3858653107658828,
+  "blocks": 40
+ },
+ {
+  "image": "chelsea",
+  "cat": "自然-彩色",
+  "dR_block": 0.10649415391645663,
+  "blocks": 28
+ },
+ {
+  "image": "rocket",
+  "cat": "自然-彩色",
+  "dR_block": 0.7637096371749554,
+  "blocks": 40
+ },
+ {
+  "image": "brick",
+  "cat": "纹理",
+  "dR_block": 0.025934227700315858,
+  "blocks": 64
+ },
+ {
+  "image": "grass",
+  "cat": "纹理",
+  "dR_block": 0.009560624774339254,
+  "blocks": 64
+ },
+ {
+  "image": "gravel",
+  "cat": "纹理",
+  "dR_block": 0.004781042584115215,
+  "blocks": 64
+ },
+ {
+  "image": "page",
+  "cat": "文档",
+  "dR_block": 0.06304655862664657,
+  "blocks": 12
+ },
+ {
+  "image": "text",
+  "cat": "文档",
+  "dR_block": 0.04606709088538308,
+  "blocks": 14
+ },
+ {
+  "image": "coins",
+  "cat": "科学/医学",
+  "dR_block": 0.08630205622658314,
+  "blocks": 24
+ },
+ {
+  "image": "cell",
+  "cat": "科学/医学",
+  "dR_block": 1.6641140631360232,
+  "blocks": 48
+ },
+ {
+  "image": "ihc",
+  "cat": "科学/医学",
+  "dR_block": 0.10917371225765242,
+  "blocks": 64
+ },
+ {
+  "image": "retina",
+  "cat": "科学/医学",
+  "dR_block": 1.191130920199311,
+  "blocks": 64
+ },
+ {
+  "image": "hubble",
+  "cat": "科学/医学",
+  "dR_block": 0.16634931286150503,
+  "blocks": 48
+ },
+ {
+  "image": "ui",
+  "cat": "合成图形",
+  "dR_block": 0.5745310518418943,
+  "blocks": 35
+ },
+ {
+  "image": "colorwheel",
+  "cat": "合成图形",
+  "dR_block": 0.2832187235942199,
+  "blocks": 25
+ },
+ {
+  "image": "checker",
+  "cat": "合成图形",
+  "dR_block": 5.9425872998524525e-05,
+  "blocks": 9
+ },
+ {
+  "image": "grad_noise",
+  "cat": "合成图形",
+  "dR_block": 0.12083655235998426,
+  "blocks": 36
+ },
+ {
+  "image": "mandelbrot",
+  "cat": "分形",
+  "dR_block": 0.9981277468507854,
+  "blocks": 42
+ },
+ {
+  "image": "sierpinski",
+  "cat": "分形",
+  "dR_block": 1.6017132519074571e-15,
+  "blocks": 27
+ },
+ {
+  "image": "noise",
+  "cat": "随机噪声",
+  "dR_block": 4.049836412219093e-05,
+  "blocks": 16
+ }
+]

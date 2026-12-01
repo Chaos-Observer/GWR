@@ -60,6 +60,14 @@ python experiments/run_v2.py        # v2：无损、率失真、BD-rate、消融
 | [03 v1 实验报告](docs/03-v1-report.md) | 5 种凋零掩码建模、分形不动点、渐进生长 |
 | [04 v2 实验报告](docs/04-v2-report.md) | 23 张图、对比 5 种编码器、逐项消融 |
 | [05 路线图](docs/05-roadmap.md) | 已完成与下一步 |
+| [06 公式级压缩理论](docs/06-formula-level-theory.md) | v3 设计稿：数学形式化、工具箱、公式搜索编解码器架构 |
+| [07 v3 实验报告](docs/07-v3-report.md) | 可逆预处理搜索 + 元胞规则求解：sierpinski 无损 7085 倍，几何平均 bpp 2.96 → 2.02 |
+| [08 v4 设计规格](docs/08-v4-design.md) | 通用结构压缩架构（v4.1：误差驱动分裂、生成器作用域化、条件熵编码、优先级生长） |
+| [09 v4 设计验证](docs/09-validation.md) | 生成器辨识：LFSR 5461×、LCG 3641×、库外生成器安全回退（开销 0.04%） |
+| [10 通用性验证矩阵](docs/10-generality-matrix.md) | 13 类数据实测：3 类领先、2 类持平、8 类落后，逐类列出缺口 |
+| [11 理论论证与相关工作](docs/11-theory-and-prior-art.md) | 路由架构的信息论证明、可证伪预测、与 WaveLLM/LUMI/扩散压缩的对比 |
+| [12 生长理论、程序化生成与可编程压缩](docs/12-growth-and-procedural.md) | 顺序无关性、渐进无损失条件、游戏生成技术清单、`x = G(θ; C) ⊕ r` 形式化 |
+| [13 架构总览 v5](docs/13-architecture-v5.md) | 可编程压缩系统：分层结构、理论依据、全部验证结果汇总、实施顺序 |
 
 ## 主要发现
 

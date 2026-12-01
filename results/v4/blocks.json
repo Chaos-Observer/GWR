@@ -1,0 +1,102 @@
+[
+ {
+  "image": "camera",
+  "cat": "自然-灰度",
+  "whole": 124154,
+  "block": 123477,
+  "gain": 0.5482802465236469,
+  "leaves": 20,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "astronaut",
+  "cat": "自然-彩色",
+  "whole": 344350,
+  "block": 343388,
+  "gain": 0.280149568418242,
+  "leaves": 20,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "grass",
+  "cat": "纹理",
+  "whole": 212467,
+  "block": 212472,
+  "gain": -0.0023532512519297555,
+  "leaves": 21,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "page",
+  "cat": "文档",
+  "whole": 38128,
+  "block": 38133,
+  "gain": -0.013112002727300176,
+  "leaves": 1,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "text",
+  "cat": "文档",
+  "whole": 40246,
+  "block": 40251,
+  "gain": -0.012422051626048702,
+  "leaves": 1,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "cell",
+  "cat": "科学/医学",
+  "whole": 40065,
+  "block": 40070,
+  "gain": -0.01247816321438,
+  "leaves": 5,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "ui",
+  "cat": "合成图形",
+  "whole": 454,
+  "block": 459,
+  "gain": -1.089324618736387,
+  "leaves": 5,
+  "model_leaves": 5,
+  "ok": true
+ },
+ {
+  "image": "colorwheel",
+  "cat": "合成图形",
+  "whole": 75316,
+  "block": 72510,
+  "gain": 3.869811060543382,
+  "leaves": 4,
+  "model_leaves": 0,
+  "ok": true
+ },
+ {
+  "image": "checker",
+  "cat": "合成图形",
+  "whole": 469,
+  "block": 474,
+  "gain": -1.0548523206751037,
+  "leaves": 1,
+  "model_leaves": 1,
+  "ok": true
+ },
+ {
+  "image": "mandelbrot",
+  "cat": "分形",
+  "whole": 12095,
+  "block": 12100,
+  "gain": -0.04132231404958553,
+  "leaves": 5,
+  "model_leaves": 5,
+  "ok": true
+ }
+]
