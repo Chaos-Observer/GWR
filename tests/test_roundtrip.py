@@ -83,8 +83,30 @@ def test_predbank():
         assert rec.shape == img.shape and (rec == img).all(), img.shape
 
 
+def test_spatial_bank_switch():
+    """空间路径预测器库开关：bank=False（纯 MED）与 bank=True 都必须严格可逆。"""
+    from gwr.v2 import kernel as K
+    from gwr.v2 import spatial as S
+
+    y, x = np.mgrid[0:41, 0:57]
+    img = np.clip(np.rint(128 + 70 * np.sin(x / 5) * np.cos(y / 6)), 0, 255).astype(np.int64)
+    img = np.ascontiguousarray(img)
+    empty = np.zeros((0, 0), np.int64)
+    for bank in (False, True):
+        st, buf = K.new_encoder(img.size * 8 + 4096)
+        P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
+        rec, E = np.zeros_like(img), np.zeros_like(img)
+        S.code_plane(True, img, rec, E, empty, 0, 0, P, st, buf, bank)
+        n = K.finish(st, buf)
+        st2, buf2 = K.new_decoder(bytes(buf[:n]))
+        P2 = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
+        rec2, E2 = np.zeros_like(img), np.zeros_like(img)
+        S.code_plane(False, np.zeros_like(img), rec2, E2, empty, 0, 0, P2, st2, buf2, bank)
+        assert (rec2 == img).all(), bank
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
-               test_v3_preproc, test_predbank):
+               test_v3_preproc, test_predbank, test_spatial_bank_switch):
         fn()
         print("ok", fn.__name__)

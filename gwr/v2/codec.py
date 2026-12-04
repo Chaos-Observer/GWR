@@ -62,8 +62,8 @@ def _code_all(enc, Q, levels, flags, P, st, buf):
 LAMBDA = 2 * np.log(2) / 12          # 高码率近似下 dD/dR，J = MSE + LAMBDA*delta^2*bpp
 
 
-def _spatial(img, bound):
-    """像素域路径编码；返回 (码流, 重建图)。"""
+def _spatial(img, bound, bank):
+    """像素域路径编码；返回 (码流, 重建图)。bank 选预测器库或纯 MED。"""
     h, w = img.shape[:2]
     chans = _channels_fwd(img, True)
     st, buf = K.new_encoder(img.size * 8 + 4096)
@@ -73,7 +73,7 @@ def _spatial(img, bound):
     for ci, ch in enumerate(chans):
         x = np.ascontiguousarray(ch)
         rec, E = np.zeros_like(x), np.zeros_like(x)
-        S.code_plane(True, x, rec, E, luma_E if ci else empty, ci, bound, P, st, buf)
+        S.code_plane(True, x, rec, E, luma_E if ci else empty, ci, bound, P, st, buf, bank)
         if ci == 0:
             luma_E = E
         recs.append(rec)
@@ -82,14 +82,24 @@ def _spatial(img, bound):
     return bytes(buf[:n]), out
 
 
+def _spatial_best(img, bound):
+    """分别用纯 MED 与预测器库编码，取较小者；首字节为标志（0=MED, 1=库）。"""
+    plain, plain_rec = _spatial(img, bound, False)
+    bank, bank_rec = _spatial(img, bound, True)
+    if len(bank) < len(plain):
+        return b"\x01" + bank, bank_rec
+    return b"\x00" + plain, plain_rec
+
+
 def _spatial_dec(body, h, w, C, bound):
-    st, buf = K.new_decoder(body)
+    bank = body[0] == 1
+    st, buf = K.new_decoder(body[1:])
     P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
     recs, empty = [], np.zeros((0, 0), np.int64)
     luma_E = empty
     for ci in range(C):
         rec, E = np.zeros((h, w), np.int64), np.zeros((h, w), np.int64)
-        S.code_plane(False, empty, rec, E, luma_E if ci else empty, ci, bound, P, st, buf)
+        S.code_plane(False, empty, rec, E, luma_E if ci else empty, ci, bound, P, st, buf, bank)
         if ci == 0:
             luma_E = E
         recs.append(rec)
@@ -107,7 +117,7 @@ def wither(img, delta=0.0, mode="auto", **opt):
     h, w = img.shape[:2]
     C = 1 if img.ndim == 2 else 3
     bound = 0 if delta <= 0 else max(0, int(round((delta - 1) / 2)))
-    sb, srec = _spatial(img, bound)
+    sb, srec = _spatial_best(img, bound)
     sdata = struct.pack(HDR, h, w, C, 0, int(delta <= 0), 0, 2, float(bound), 0.0) + sb
     if mode == "spatial":
         return sdata

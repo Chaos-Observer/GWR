@@ -3,6 +3,8 @@
 生长 = 按光栅顺序用已长出的邻居预测当前像素（MED 预测器），只存预测残差。
 bound=0 严格无损；bound>0 为近无损（每像素误差 <= bound，JPEG-LS 式）。
 上下文：邻域梯度活动度 + 邻居相等模式 + 色度参考亮度残差是否为 0。
+
+预测器库（bank）：8 个因果预测器 + 逐像素 EMA 误差选择，选择零边信息，解码端可复现。
 """
 import numpy as np
 from numba import njit
@@ -12,26 +14,87 @@ from .kernel import _bit, _bypass, _blen
 S_ZERO, S_SGN, S_GT1, S_GT2, S_PRE = 0, 400, 440, 840, 1240
 S_NCTX = 4096
 
+BANK_N = 8          # 预测器个数
+
 
 @njit(cache=True)
-def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf):
-    """x: 编码端原值；rec: 重建值（两端都写）；E: 量化残差（两端都写）；ref: 亮度残差图或空。"""
+def _bank_pred(pid, a, b, c, d, lo, hi):
+    """单个因果预测器（只用左 a、上 b、左上 c、右上 d），整数并裁剪到平面范围。"""
+    if pid == 0:                       # W
+        p = a
+    elif pid == 1:                     # N
+        p = b
+    elif pid == 2:                     # (W+N)//2
+        p = (a + b) // 2
+    elif pid == 3:                     # MED / LOCO-I
+        if a > b:
+            mx, mn = a, b
+        else:
+            mx, mn = b, a
+        if c >= mx:
+            p = mn
+        elif c <= mn:
+            p = mx
+        else:
+            p = a + b - c
+    elif pid == 4:                     # Paeth
+        q = a + b - c
+        pa, pb, pc = abs(q - a), abs(q - b), abs(q - c)
+        if pa <= pb and pa <= pc:
+            p = a
+        elif pb <= pc:
+            p = b
+        else:
+            p = q
+    elif pid == 5:                     # W+N-NW
+        p = a + b - c
+    elif pid == 6:                     # (2W+N+NW)//3
+        p = (2 * a + b + c) // 3
+    else:                              # (W+2N+NE)//3
+        p = (a + 2 * b + d) // 3
+    if p < lo:
+        return lo
+    if p > hi:
+        return hi
+    return p
+
+
+@njit(cache=True)
+def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf, bank):
+    """x: 编码端原值；rec: 重建值（两端都写）；E: 量化残差（两端都写）；ref: 亮度残差图或空。
+    bank=True 时用 8 预测器 + EMA 选择；False 为原 MED 单预测器。"""
     h, w = rec.shape
     step = 2 * bound + 1
     has_ref = ref.shape[0] > 0
+    lo = 0 if cls == 0 else -255
+    hi = 255
+    err = np.zeros(BANK_N, np.int64)
+    preds = np.empty(BANK_N, np.int64)
     for y in range(h):
         for i in range(w):
             a = rec[y, i - 1] if i > 0 else (rec[y - 1, i] if y > 0 else 0)
             b = rec[y - 1, i] if y > 0 else a
             c = rec[y - 1, i - 1] if (y > 0 and i > 0) else b
             d = rec[y - 1, i + 1] if (y > 0 and i + 1 < w) else b
-            mx, mn = max(a, b), min(a, b)
-            if c >= mx:
-                pred = mn
-            elif c <= mn:
-                pred = mx
+            pid = 3
+            if bank:
+                for k in range(BANK_N):
+                    preds[k] = _bank_pred(k, a, b, c, d, lo, hi)
+                # 平局优先 MED（pid=3）：完全可预测处不因并列而被别的预测器挤掉
+                best = err[3]
+                pid = 3
+                for k in range(BANK_N):
+                    if k != 3 and err[k] < best:
+                        best, pid = err[k], k
+                pred = preds[pid]
             else:
-                pred = a + b - c
+                mx, mn = max(a, b), min(a, b)
+                if c >= mx:
+                    pred = mn
+                elif c <= mn:
+                    pred = mx
+                else:
+                    pred = a + b - c
             act = abs(a - c) + abs(b - c) + abs(d - b)
             aq = min(_blen(act), 9)
             eq = (1 if a == b else 0) + (2 if b == d else 0)
@@ -76,3 +139,10 @@ def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf):
                 qe = 0
             E[y, i] = qe
             rec[y, i] = pred + qe * step
+            if bank:
+                # 用刚还原的像素更新各预测器自身的误差；解码端同样持有 rec，故零边信息
+                for k in range(BANK_N):
+                    ek = rec[y, i] - preds[k]
+                    if ek < 0:
+                        ek = -ek
+                    err[k] = err[k] - err[k] // 32 + ek
