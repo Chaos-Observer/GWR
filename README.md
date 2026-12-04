@@ -5,7 +5,22 @@
 核心原则：**设计时先定义“生长”（解码端能复现什么），再定义“凋零”（编码端可以丢什么）。**
 凋零规则只依赖已经生长出来的数据，所以解码端能自己复现，不用存掩码。
 
-## 当前结果（v2，23 张测试图）
+## 当前结果
+
+### v3：可逆预处理搜索（无损，23 张）
+
+| 编码器 | 几何平均 bpp | 相对 v3 |
+|---|---|---|
+| PNG | 3.097 | 我们小 35% |
+| WebP 无损 | 2.154 | 我们小 6.5% |
+| **GWR v3** | **2.014** | — |
+| JPEG XL 无损 | 1.951 | 我们大 3.2% |
+
+- sierpinski：37 字节还原 256 KB（**7085×**，元胞规则被自动识别）
+- 23 张全部逐像素还原；有损码率随 delta 单调，无反弹
+- 生成器/种子级验证：LFSR 5461×、LCG 3641×；tile 实例化 1024² **136×**
+
+### v2：率失真对比（23 张）
 
 | 对比对象 | 有损：相同 PSNR 下的码率差（中位数） | 无损：GWR 更小的张数 |
 |---|---|---|
@@ -16,7 +31,6 @@
 | PNG | — | 21/23 |
 
 - 有损对比只用 PSNR，区间 28–46 dB；负数表示 GWR 更省。
-- 23 张图全部逐像素无损还原。
 - 平均编码 0.26 秒、解码 0.11 秒（512 级别尺寸，numba）。
 
 ![率失真曲线](results/v2/rd_curves.png)
@@ -49,6 +63,12 @@ rec = grow(data)
 python tests/test_roundtrip.py      # 往返测试
 python experiments/run_v1.py        # v1：凋零掩码建模对比、分形不动点 → results/v1/
 python experiments/run_v2.py        # v2：无损、率失真、BD-rate、消融 → results/v2/
+python experiments/run_v3.py        # v3：可逆预处理搜索 → results/v3/
+python experiments/validate_general.py     # 13 类通用性矩阵
+python experiments/validate_design.py      # 路由纯度、候选覆盖、码率单调性
+python experiments/validate_waterfill.py   # 级内注水的理论上界
+python experiments/validate_mismatch.py    # 上下文不匹配项
+python experiments/validate_predictor_bank.py  # 预测器库上界
 ```
 
 ## 文档

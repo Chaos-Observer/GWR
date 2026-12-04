@@ -1,0 +1,163 @@
+[
+ {
+  "img": "camera",
+  "cat": "自然-灰度",
+  "psnr_uniform": 32.3,
+  "psnr_fixed_gain": 32.29,
+  "delta_db": -0.0
+ },
+ {
+  "img": "moon",
+  "cat": "自然-灰度",
+  "psnr_uniform": 45.01,
+  "psnr_fixed_gain": 45.0,
+  "delta_db": -0.0
+ },
+ {
+  "img": "astronaut",
+  "cat": "自然-彩色",
+  "psnr_uniform": 37.77,
+  "psnr_fixed_gain": 37.76,
+  "delta_db": -0.0
+ },
+ {
+  "img": "coffee",
+  "cat": "自然-彩色",
+  "psnr_uniform": 37.82,
+  "psnr_fixed_gain": 37.83,
+  "delta_db": 0.01
+ },
+ {
+  "img": "chelsea",
+  "cat": "自然-彩色",
+  "psnr_uniform": 43.95,
+  "psnr_fixed_gain": 43.98,
+  "delta_db": 0.03
+ },
+ {
+  "img": "rocket",
+  "cat": "自然-彩色",
+  "psnr_uniform": 37.46,
+  "psnr_fixed_gain": 37.46,
+  "delta_db": 0.01
+ },
+ {
+  "img": "brick",
+  "cat": "纹理",
+  "psnr_uniform": 40.72,
+  "psnr_fixed_gain": 40.78,
+  "delta_db": 0.06
+ },
+ {
+  "img": "grass",
+  "cat": "纹理",
+  "psnr_uniform": 25.67,
+  "psnr_fixed_gain": 25.67,
+  "delta_db": -0.0
+ },
+ {
+  "img": "gravel",
+  "cat": "纹理",
+  "psnr_uniform": 30.07,
+  "psnr_fixed_gain": 30.07,
+  "delta_db": -0.0
+ },
+ {
+  "img": "page",
+  "cat": "文档",
+  "psnr_uniform": 26.42,
+  "psnr_fixed_gain": 26.42,
+  "delta_db": -0.0
+ },
+ {
+  "img": "text",
+  "cat": "文档",
+  "psnr_uniform": 36.18,
+  "psnr_fixed_gain": 36.18,
+  "delta_db": -0.0
+ },
+ {
+  "img": "coins",
+  "cat": "科学/医学",
+  "psnr_uniform": 29.99,
+  "psnr_fixed_gain": 29.99,
+  "delta_db": -0.0
+ },
+ {
+  "img": "cell",
+  "cat": "科学/医学",
+  "psnr_uniform": 55.62,
+  "psnr_fixed_gain": 55.61,
+  "delta_db": -0.0
+ },
+ {
+  "img": "ihc",
+  "cat": "科学/医学",
+  "psnr_uniform": 45.09,
+  "psnr_fixed_gain": 45.12,
+  "delta_db": 0.03
+ },
+ {
+  "img": "retina",
+  "cat": "科学/医学",
+  "psnr_uniform": 46.8,
+  "psnr_fixed_gain": 46.84,
+  "delta_db": 0.04
+ },
+ {
+  "img": "hubble",
+  "cat": "科学/医学",
+  "psnr_uniform": 36.05,
+  "psnr_fixed_gain": 36.04,
+  "delta_db": -0.0
+ },
+ {
+  "img": "ui",
+  "cat": "合成图形",
+  "psnr_uniform": 36.35,
+  "psnr_fixed_gain": 36.41,
+  "delta_db": 0.06
+ },
+ {
+  "img": "colorwheel",
+  "cat": "合成图形",
+  "psnr_uniform": 53.35,
+  "psnr_fixed_gain": 53.35,
+  "delta_db": -0.0
+ },
+ {
+  "img": "checker",
+  "cat": "合成图形",
+  "psnr_uniform": 29.16,
+  "psnr_fixed_gain": 29.23,
+  "delta_db": 0.06
+ },
+ {
+  "img": "grad_noise",
+  "cat": "合成图形",
+  "psnr_uniform": 42.26,
+  "psnr_fixed_gain": 42.27,
+  "delta_db": 0.01
+ },
+ {
+  "img": "mandelbrot",
+  "cat": "分形",
+  "psnr_uniform": 32.71,
+  "psnr_fixed_gain": 32.71,
+  "delta_db": -0.0
+ },
+ {
+  "img": "sierpinski",
+  "cat": "分形",
+  "psnr_uniform": 20.46,
+  "psnr_fixed_gain": 20.45,
+  "delta_db": -0.0
+ },
+ {
+  "img": "noise",
+  "cat": "随机噪声",
+  "psnr_uniform": 14.59,
+  "psnr_fixed_gain": 14.6,
+  "delta_db": 0.01
+ }
+]

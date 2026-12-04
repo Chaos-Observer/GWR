@@ -1,0 +1,309 @@
+{
+ "lossless": {
+  "baseline_geomean": 2.014,
+  "after_geomean": 2.0136313470307545,
+  "predbank_selected": [],
+  "images": [
+   {
+    "image": "camera",
+    "cat": "自然-灰度",
+    "before": 3.789,
+    "after": 3.78887939453125,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 6.518707275390625,
+    "predbank_residual_H": 4.310943515637327,
+    "med_residual_H": 4.430942359776586
+   },
+   {
+    "image": "moon",
+    "cat": "自然-灰度",
+    "before": 1.127,
+    "after": 1.126861572265625,
+    "worse": false,
+    "selected": "值域压紧",
+    "predbank_candidate_bpp": 3.23541259765625,
+    "predbank_residual_H": 1.457238675497896,
+    "med_residual_H": 1.4579974718639042
+   },
+   {
+    "image": "astronaut",
+    "cat": "自然-彩色",
+    "before": 10.509,
+    "after": 10.50872802734375,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 21.217498779296875,
+    "predbank_residual_H": 4.313742725009195,
+    "med_residual_H": null
+   },
+   {
+    "image": "coffee",
+    "cat": "自然-彩色",
+    "before": 11.043,
+    "after": 11.042842741935484,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 22.343154325513197,
+    "predbank_residual_H": 4.538532403921202,
+    "med_residual_H": null
+   },
+   {
+    "image": "chelsea",
+    "cat": "自然-彩色",
+    "before": 9.087,
+    "after": 9.086533628972653,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 20.11660014781966,
+    "predbank_residual_H": 4.235407270683211,
+    "med_residual_H": null
+   },
+   {
+    "image": "rocket",
+    "cat": "自然-彩色",
+    "before": 7.13,
+    "after": 7.129523026315789,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 17.38093932748538,
+    "predbank_residual_H": 3.227598591519652,
+    "med_residual_H": null
+   },
+   {
+    "image": "brick",
+    "cat": "纹理",
+    "before": 2.702,
+    "after": 2.70196533203125,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 5.769287109375,
+    "predbank_residual_H": 2.9822922350526624,
+    "med_residual_H": 3.03809693562438
+   },
+   {
+    "image": "grass",
+    "cat": "纹理",
+    "before": 6.484,
+    "after": 6.483978271484375,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 8.031951904296875,
+    "predbank_residual_H": 6.464048549871653,
+    "med_residual_H": 6.531129151847688
+   },
+   {
+    "image": "gravel",
+    "cat": "纹理",
+    "before": 5.713,
+    "after": 5.713409423828125,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 7.630828857421875,
+    "predbank_residual_H": 5.7372427832207915,
+    "med_residual_H": 5.761175673769785
+   },
+   {
+    "image": "page",
+    "cat": "文档",
+    "before": 4.159,
+    "after": 4.158813263525305,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 5.978621291448516,
+    "predbank_residual_H": 4.876638408247585,
+    "med_residual_H": 4.881273065686961
+   },
+   {
+    "image": "text",
+    "cat": "文档",
+    "before": 4.178,
+    "after": 4.178363787375416,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 6.585963455149502,
+    "predbank_residual_H": 4.400614547100215,
+    "med_residual_H": 4.400343901701442
+   },
+   {
+    "image": "coins",
+    "cat": "科学/医学",
+    "before": 4.705,
+    "after": 4.7052392739273925,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 6.9126100110011,
+    "predbank_residual_H": 5.063485775765622,
+    "med_residual_H": 5.127531740638844
+   },
+   {
+    "image": "cell",
+    "cat": "科学/医学",
+    "before": 1.466,
+    "after": 1.4660787470725996,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 4.450673302107728,
+    "predbank_residual_H": 1.4626292897676376,
+    "med_residual_H": 1.6101327311679081
+   },
+   {
+    "image": "ihc",
+    "cat": "科学/医学",
+    "before": 9.106,
+    "after": 9.1058349609375,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 17.968780517578125,
+    "predbank_residual_H": 4.751991538787629,
+    "med_residual_H": null
+   },
+   {
+    "image": "retina",
+    "cat": "科学/医学",
+    "before": 5.991,
+    "after": 5.991119384765625,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 16.2926025390625,
+    "predbank_residual_H": 2.72224670019035,
+    "med_residual_H": null
+   },
+   {
+    "image": "hubble",
+    "cat": "科学/医学",
+    "before": 12.659,
+    "after": 12.65859725336323,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 23.846482623318387,
+    "predbank_residual_H": 4.706479039039694,
+    "med_residual_H": null
+   },
+   {
+    "image": "ui",
+    "cat": "合成图形",
+    "before": 0.021,
+    "after": 0.02101851851851852,
+    "worse": false,
+    "selected": "调色板",
+    "predbank_candidate_bpp": 0.18101851851851852,
+    "predbank_residual_H": 0.014145351350647935,
+    "med_residual_H": null
+   },
+   {
+    "image": "colorwheel",
+    "cat": "合成图形",
+    "before": 4.389,
+    "after": 4.389364027099876,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 14.95685874553799,
+    "predbank_residual_H": 1.3605186131661486,
+    "med_residual_H": null
+   },
+   {
+    "image": "checker",
+    "cat": "合成图形",
+    "before": 0.094,
+    "after": 0.0938,
+    "worse": false,
+    "selected": "调色板",
+    "predbank_candidate_bpp": 0.3048,
+    "predbank_residual_H": 0.18569363858242235,
+    "med_residual_H": 0.20716179077862332
+   },
+   {
+    "image": "grad_noise",
+    "cat": "合成图形",
+    "before": 3.808,
+    "after": 3.8079427083333335,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 7.212076822916667,
+    "predbank_residual_H": 3.9559942245953783,
+    "med_residual_H": 4.18123980477146
+   },
+   {
+    "image": "mandelbrot",
+    "cat": "分形",
+    "before": 0.492,
+    "after": 0.4921468098958333,
+    "worse": false,
+    "selected": "值域压紧",
+    "predbank_candidate_bpp": 1.162353515625,
+    "predbank_residual_H": 1.050627035862127,
+    "med_residual_H": 0.9833016142662964
+   },
+   {
+    "image": "sierpinski",
+    "cat": "分形",
+    "before": 0.001,
+    "after": 0.001129150390625,
+    "worse": false,
+    "selected": "元胞规则",
+    "predbank_candidate_bpp": 0.7947998046875,
+    "predbank_residual_H": 0.3983636740255629,
+    "med_residual_H": 0.3983636740255629
+   },
+   {
+    "image": "noise",
+    "cat": "随机噪声",
+    "before": 8.004,
+    "after": 8.0035400390625,
+    "worse": false,
+    "selected": "原始",
+    "predbank_candidate_bpp": 8.0340576171875,
+    "predbank_residual_H": 7.997146933518055,
+    "med_residual_H": 7.997097273461804
+   }
+  ]
+ },
+ "lossy_monotonicity": {
+  "ui": {
+   "bpp": {
+    "4": 0.04597222222222222,
+    "8": 0.04287037037037037,
+    "16": 0.03768518518518518,
+    "24": 0.03601851851851852
+   },
+   "psnr": {
+    "4": 47.99561263822674,
+    "8": 40.00447163987485,
+    "16": 31.74326568073349,
+    "24": 31.493124744052622
+   },
+   "monotone": true
+  },
+  "mandelbrot": {
+   "bpp": {
+    "4": 0.4683837890625,
+    "8": 0.37353515625,
+    "16": 0.27392578125,
+    "24": 0.22566731770833334
+   },
+   "psnr": {
+    "4": 49.81558273659274,
+    "8": 39.66536929012826,
+    "16": 35.97936955134771,
+    "24": 33.60469393872877
+   },
+   "monotone": true
+  },
+  "camera": {
+   "bpp": {
+    "4": 1.8922119140625,
+    "8": 1.288299560546875,
+    "16": 0.800018310546875,
+    "24": 0.560699462890625
+   },
+   "psnr": {
+    "4": 47.50052973800493,
+    "8": 42.689384812208004,
+    "16": 37.64348349140827,
+    "24": 34.81557364631634
+   },
+   "monotone": true
+  }
+ }
+}

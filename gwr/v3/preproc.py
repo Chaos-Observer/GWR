@@ -12,9 +12,9 @@ import struct
 import numpy as np
 from numba import njit
 
-NONE, PERIOD, PALETTE, REMAP, MEDLIFT, XORLIFT, CARULE = 0, 1, 2, 3, 4, 5, 6
+NONE, PERIOD, PALETTE, REMAP, MEDLIFT, XORLIFT, CARULE, PREDBANK = 0, 1, 2, 3, 4, 5, 6, 7
 NAMES = {NONE: "原始", PERIOD: "周期平铺", PALETTE: "调色板", REMAP: "值域压紧",
-         MEDLIFT: "MED 提升", XORLIFT: "XOR 提升", CARULE: "元胞规则"}
+         MEDLIFT: "MED 提升", XORLIFT: "XOR 提升", CARULE: "元胞规则", PREDBANK: "预测器库"}
 
 
 # ---------------------------------------------------------------- 周期
@@ -119,6 +119,157 @@ def _ca_detect(img):
     return CARULE, np.zeros((2, 2), np.uint8), payload
 
 
+# ---------------------------------------------------------------- 预测器库
+PR_BS = 16          # 预测器选择块尺寸
+PR_N = 8            # 预测器个数
+
+
+@njit(cache=True)
+def _pred_one(pid, w, n, nw, ne):
+    """单个预测器：全部因果邻居，int32 计算后裁剪到 [0,255]。"""
+    if pid == 0:                       # W
+        p = w
+    elif pid == 1:                     # N
+        p = n
+    elif pid == 2:                     # (W+N)//2
+        p = (w + n) // 2
+    elif pid == 3:                     # MED / LOCO-I
+        if w > n:
+            mx, mn = w, n
+        else:
+            mx, mn = n, w
+        if nw >= mx:
+            p = mn
+        elif nw <= mn:
+            p = mx
+        else:
+            p = w + n - nw
+    elif pid == 4:                     # Paeth
+        q = w + n - nw
+        pa, pb, pc = abs(q - w), abs(q - n), abs(q - nw)
+        if pa <= pb and pa <= pc:
+            p = w
+        elif pb <= pc:
+            p = n
+        else:
+            p = q
+    elif pid == 5:                     # W+N-NW
+        p = w + n - nw
+    elif pid == 6:                     # (2W+N+NW)//3
+        p = (2 * w + n + nw) // 3
+    else:                              # (W+2N+NE)//3
+        p = (w + 2 * n + ne) // 3
+    if p < 0:
+        return 0
+    if p > 255:
+        return 255
+    return p
+
+
+@njit(cache=True)
+def _predbank_inv_plane(res, ids, out, bs):
+    """按块光栅、块内按列解码。只用 out 中已还原的像素，不碰原图。"""
+    h, w = res.shape
+    nby, nbx = ids.shape
+    for by in range(nby):
+        for bx in range(nbx):
+            pid = ids[by, bx]
+            y0 = by * bs
+            y1 = min(y0 + bs, h)
+            x0 = bx * bs
+            x1 = min(x0 + bs, w)
+            for x in range(x0, x1):
+                for y in range(y0, y1):
+                    wv = out[y, x - 1] if x > 0 else 0
+                    nv = out[y - 1, x] if y > 0 else 0
+                    nwv = out[y - 1, x - 1] if (x > 0 and y > 0) else 0
+                    # 列优先时右上邻 (x+1,y-1) 尚未还原，因果回退为上方值
+                    nev = nv
+                    out[y, x] = (res[y, x] + _pred_one(pid, wv, nv, nwv, nev)) & 255
+
+
+def _plane_preds(a):
+    """一次算齐 8 个预测器（int32，裁剪到 [0,255]）。"""
+    a = a.astype(np.int32)
+    w = np.zeros_like(a); w[:, 1:] = a[:, :-1]
+    n = np.zeros_like(a); n[1:, :] = a[:-1, :]
+    nw = np.zeros_like(a); nw[1:, 1:] = a[:-1, :-1]
+    ne = n                             # 与解码端一致：NE 因果回退为 N
+    p = np.empty((PR_N,) + a.shape, np.int32)
+    p[0] = w
+    p[1] = n
+    p[2] = (w + n) // 2
+    mx, mn = np.maximum(w, n), np.minimum(w, n)
+    p[3] = np.where(nw >= mx, mn, np.where(nw <= mn, mx, w + n - nw))
+    q = w + n - nw
+    pa, pb, pc = np.abs(q - w), np.abs(q - n), np.abs(q - nw)
+    p[4] = np.where((pa <= pb) & (pa <= pc), w, np.where(pb <= pc, n, q))
+    p[5] = q
+    p[6] = (2 * w + n + nw) // 3
+    p[7] = (w + 2 * n + ne) // 3
+    np.clip(p, 0, 255, out=p)
+    return p
+
+
+def _predbank_fwd_plane(a):
+    """逐 16x16 块选残差绝对值之和最小的预测器；返回 (残差 uint8, 块 id)。"""
+    h, w = a.shape
+    a32 = a.astype(np.int32)
+    p = _plane_preds(a)
+    nby, nbx = -(-h // PR_BS), -(-w // PR_BS)
+    ids = np.zeros((nby, nbx), np.uint8)
+    res = np.empty((h, w), np.uint8)
+    for by in range(nby):
+        y0 = by * PR_BS
+        y1 = min(y0 + PR_BS, h)
+        for bx in range(nbx):
+            x0 = bx * PR_BS
+            x1 = min(x0 + PR_BS, w)
+            blk = a32[y0:y1, x0:x1]
+            best_cost, best_k = None, 0
+            for k in range(PR_N):
+                cost = int(np.abs(blk - p[k, y0:y1, x0:x1]).sum())
+                if best_cost is None or cost < best_cost:
+                    best_cost, best_k = cost, k
+            ids[by, bx] = best_k
+            res[y0:y1, x0:x1] = ((blk - p[best_k, y0:y1, x0:x1]) & 255).astype(np.uint8)
+    return res, ids
+
+
+def _predbank_payload(ids_list, bs):
+    nby, nbx = ids_list[0].shape
+    head = struct.pack("<BHHB", bs, nby, nbx, len(ids_list))
+    return head + b"".join(ids.tobytes() for ids in ids_list)
+
+
+def _predbank_fwd(img):
+    if img.ndim == 2:
+        res, ids = _predbank_fwd_plane(img)
+        return res, _predbank_payload([ids], PR_BS)
+    planes = [_predbank_fwd_plane(img[..., c]) for c in range(img.shape[2])]
+    data = np.stack([r for r, _ in planes], axis=-1)
+    return data, _predbank_payload([ids for _, ids in planes], PR_BS)
+
+
+def _predbank_inv(data, payload):
+    bs, nby, nbx, C = struct.unpack("<BHHB", payload[:6])
+    n = nby * nbx
+    ids_all = np.frombuffer(payload[6:6 + C * n], np.uint8)
+    if data.ndim == 2:
+        out = np.zeros(data.shape, np.uint8)
+        ids = ids_all[:n].reshape(nby, nbx)
+        _predbank_inv_plane(np.ascontiguousarray(data), ids, out, bs)
+        return out
+    out = np.empty(data.shape, np.uint8)
+    h, w = data.shape[:2]
+    for c in range(C):
+        ids = ids_all[c * n:(c + 1) * n].reshape(nby, nbx)
+        plane = np.zeros((h, w), np.uint8)
+        _predbank_inv_plane(np.ascontiguousarray(data[..., c]), ids, plane, bs)
+        out[..., c] = plane
+    return out
+
+
 # ---------------------------------------------------------------- 候选
 def candidates(img, lossy=False):
     """返回 [(kind, data, payload)]，payload 是解码所需的头部字节。"""
@@ -131,26 +282,30 @@ def candidates(img, lossy=False):
         out.append((PERIOD, np.ascontiguousarray(img[:py, :px]), np.array([py, px], "<u2").tobytes()))
 
     if img.ndim == 3:
-        flat = img.reshape(-1, 3)
-        cols = np.unique(flat, axis=0)
-        if len(cols) <= 256:
-            lut = np.zeros((256, 256, 256), np.int16)
-            idx = np.zeros(flat.shape[0], np.int64)
-            for i, c in enumerate(cols):
-                lut[c[0], c[1], c[2]] = i
-            idx = lut[flat[:, 0], flat[:, 1], flat[:, 2]]
-            out.append((PALETTE, idx.reshape(h, w).astype(np.uint8),
-                        struct.pack("<HB", len(cols), 3) + cols.astype(np.uint8).tobytes()))
+        # 有损时不做索引域预处理：索引值随 delta 量化会让画质塌陷且体积反弹
+        if not lossy:
+            flat = img.reshape(-1, 3)
+            cols = np.unique(flat, axis=0)
+            if len(cols) <= 256:
+                lut = np.zeros((256, 256, 256), np.int16)
+                idx = np.zeros(flat.shape[0], np.int64)
+                for i, c in enumerate(cols):
+                    lut[c[0], c[1], c[2]] = i
+                idx = lut[flat[:, 0], flat[:, 1], flat[:, 2]]
+                out.append((PALETTE, idx.reshape(h, w).astype(np.uint8),
+                            struct.pack("<HB", len(cols), 3) + cols.astype(np.uint8).tobytes()))
+            out.append((PREDBANK,) + _predbank_fwd(img))
     else:
         u = np.unique(img)
-        if len(u) <= 64:
-            lut = np.zeros(256, np.uint8)
-            lut[u] = np.arange(len(u), dtype=np.uint8)
-            out.append((PALETTE, lut[img], struct.pack("<HB", len(u), 1) + u.astype(np.uint8).tobytes()))
-        elif len(u) < 256:
-            lut = np.zeros(256, np.uint8)
-            lut[u] = np.arange(len(u), dtype=np.uint8)
-            out.append((REMAP, lut[img], struct.pack("<HB", len(u), 1) + u.astype(np.uint8).tobytes()))
+        if not lossy:
+            if len(u) <= 64:
+                lut = np.zeros(256, np.uint8)
+                lut[u] = np.arange(len(u), dtype=np.uint8)
+                out.append((PALETTE, lut[img], struct.pack("<HB", len(u), 1) + u.astype(np.uint8).tobytes()))
+            elif len(u) < 256:
+                lut = np.zeros(256, np.uint8)
+                lut[u] = np.arange(len(u), dtype=np.uint8)
+                out.append((REMAP, lut[img], struct.pack("<HB", len(u), 1) + u.astype(np.uint8).tobytes()))
         if len(u) == 2:
             bit = (img == u[1]).astype(np.uint8)
             left = np.zeros_like(bit); left[:, 1:] = bit[:, :-1]
@@ -158,6 +313,7 @@ def candidates(img, lossy=False):
             out.append((XORLIFT, bit ^ left ^ up, u.astype(np.uint8).tobytes()))
         if not lossy:
             out.append((MEDLIFT, _med_fwd(img), b""))
+            out.append((PREDBANK,) + _predbank_fwd(img))
         ca = _ca_detect(img)
         if ca is not None:
             out.append(ca)
@@ -182,6 +338,8 @@ def inverse(kind, data, payload, shape):
         out = np.zeros(data.shape, np.int64)
         _med_inv(np.ascontiguousarray(data), out)
         return out.astype(np.uint8)
+    if kind == PREDBANK:
+        return _predbank_inv(data, payload)
     if kind == XORLIFT:
         vals = np.frombuffer(payload[:2], np.uint8)
         bit = np.zeros(data.shape, np.uint8)

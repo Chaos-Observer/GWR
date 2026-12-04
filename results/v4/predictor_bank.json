@@ -1,0 +1,163 @@
+[
+ {
+  "img": "camera",
+  "cat": "自然-灰度",
+  "single": 1576411.3,
+  "bank": 1492907.4,
+  "gain": -5.3
+ },
+ {
+  "img": "moon",
+  "cat": "自然-灰度",
+  "single": 947182.5,
+  "bank": 837761.5,
+  "gain": -11.55
+ },
+ {
+  "img": "astronaut",
+  "cat": "自然-彩色",
+  "single": 1594252.0,
+  "bank": 1493333.2,
+  "gain": -6.33
+ },
+ {
+  "img": "coffee",
+  "cat": "自然-彩色",
+  "single": 1068875.3,
+  "bank": 1034255.2,
+  "gain": -3.24
+ },
+ {
+  "img": "chelsea",
+  "cat": "自然-彩色",
+  "single": 838445.4,
+  "bank": 777573.6,
+  "gain": -7.26
+ },
+ {
+  "img": "rocket",
+  "cat": "自然-彩色",
+  "single": 791996.2,
+  "bank": 725933.1,
+  "gain": -8.34
+ },
+ {
+  "img": "brick",
+  "cat": "纹理",
+  "single": 1349625.9,
+  "bank": 1210885.1,
+  "gain": -10.28
+ },
+ {
+  "img": "grass",
+  "cat": "纹理",
+  "single": 2044259.8,
+  "bank": 1931628.4,
+  "gain": -5.51
+ },
+ {
+  "img": "gravel",
+  "cat": "纹理",
+  "single": 1949401.7,
+  "bank": 1835851.6,
+  "gain": -5.82
+ },
+ {
+  "img": "page",
+  "cat": "文档",
+  "single": 483397.3,
+  "bank": 445870.2,
+  "gain": -7.76
+ },
+ {
+  "img": "text",
+  "cat": "文档",
+  "single": 482054.0,
+  "bank": 451162.6,
+  "gain": -6.41
+ },
+ {
+  "img": "coins",
+  "cat": "科学/医学",
+  "single": 782372.3,
+  "bank": 735989.6,
+  "gain": -5.93
+ },
+ {
+  "img": "cell",
+  "cat": "科学/医学",
+  "single": 730042.8,
+  "bank": 582283.7,
+  "gain": -20.24
+ },
+ {
+  "img": "ihc",
+  "cat": "科学/医学",
+  "single": 1769338.6,
+  "bank": 1648644.9,
+  "gain": -6.82
+ },
+ {
+  "img": "retina",
+  "cat": "科学/医学",
+  "single": 1137733.2,
+  "bank": 1038505.8,
+  "gain": -8.72
+ },
+ {
+  "img": "hubble",
+  "cat": "科学/医学",
+  "single": 1357144.5,
+  "bank": 1268228.5,
+  "gain": -6.55
+ },
+ {
+  "img": "ui",
+  "cat": "合成图形",
+  "single": 88912.7,
+  "bank": 88132.7,
+  "gain": -0.88
+ },
+ {
+  "img": "colorwheel",
+  "cat": "合成图形",
+  "single": 452341.2,
+  "bank": 374749.7,
+  "gain": -17.15
+ },
+ {
+  "img": "checker",
+  "cat": "合成图形",
+  "single": 34800.0,
+  "bank": 34660.6,
+  "gain": -0.4
+ },
+ {
+  "img": "grad_noise",
+  "cat": "合成图形",
+  "single": 749036.4,
+  "bank": 750333.4,
+  "gain": 0.17
+ },
+ {
+  "img": "mandelbrot",
+  "cat": "分形",
+  "single": 270905.1,
+  "bank": 245281.5,
+  "gain": -9.46
+ },
+ {
+  "img": "sierpinski",
+  "cat": "分形",
+  "single": 156366.5,
+  "bank": 156366.5,
+  "gain": 0.0
+ },
+ {
+  "img": "noise",
+  "cat": "随机噪声",
+  "single": 568361.6,
+  "bank": 512007.9,
+  "gain": -9.92
+ }
+]

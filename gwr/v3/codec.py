@@ -15,6 +15,19 @@ MAGIC = b"GWR3"
 V3HDR = "<BHHBH"          # kind, 原始高, 原始宽, 原始通道, 负载长度
 
 
+def _encode(data, delta):
+    """有损时在 v2 的像素域/小波域两条路径里取体积较小者。
+
+    v2 的 J 准则会在 Δ 增大时切到体积更大的小波路径（ui、mandelbrot 实测），
+    使体积随 Δ 非单调。这里按体积选路，保证给定数据的有损体积随 Δ 不增。
+    """
+    if delta <= 0:
+        return v2.wither(data, delta)
+    a = v2.wither(data, delta, mode="spatial")
+    b = v2.wither(data, delta, mode="wavelet")
+    return a if len(a) <= len(b) else b
+
+
 def wither(img, delta=0.0, probe=True):
     img = np.asarray(img)
     if img.ndim == 3:
@@ -23,7 +36,7 @@ def wither(img, delta=0.0, probe=True):
     best = None
     base_psnr = None
     for kind, data, payload in cands:
-        stream = v2.wither(data, delta)
+        stream = _encode(data, delta)
         total = len(payload) + len(stream)
         gain = 0.0
         if delta > 0:

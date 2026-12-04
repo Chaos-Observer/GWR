@@ -66,8 +66,25 @@ def test_v3_preproc():
             assert v3.grow(v3.wither(img, d)).shape == img.shape
 
 
+def test_predbank():
+    """PREDBANK 往返：灰度、彩色、非 2 的幂尺寸。"""
+    from gwr.v3 import preproc as P
+
+    rng = np.random.default_rng(2)
+    y, x = np.mgrid[0:61, 0:97]
+    gray = (128 + 60 * np.sin(x / 9) * np.cos(y / 7)).astype(np.uint8)
+    rgb = np.stack([gray, gray[::-1], 255 - gray], -1)
+    odd = rng.integers(0, 256, (37, 53), dtype=np.uint8)
+    for img in (gray, rgb, odd):
+        cand = [c for c in P.candidates(img, lossy=False) if c[0] == P.PREDBANK]
+        assert cand, img.shape
+        kind, data, payload = cand[0]
+        rec = P.inverse(kind, data, payload, img.shape)
+        assert rec.shape == img.shape and (rec == img).all(), img.shape
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
-               test_v3_preproc):
+               test_v3_preproc, test_predbank):
         fn()
         print("ok", fn.__name__)
