@@ -81,6 +81,9 @@ python experiments/validate_design.py      # 路由纯度、候选覆盖、码�
 python experiments/validate_waterfill.py   # 级内注水的理论上界
 python experiments/validate_mismatch.py    # 上下文不匹配项
 python experiments/validate_predictor_bank.py  # 预测器库上界
+python experiments/validate_squeeze.py     # squeeze 变换上限
+python experiments/validate_chroma.py      # 色度跨通道上下文
+python experiments/validate_set_real.py    # 真实体数据集合压缩
 ```
 
 ## 文档
