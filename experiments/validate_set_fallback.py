@@ -1,4 +1,4 @@
-"""每帧 inter/intra 回退（gwr.setcodec v2 格式）验证。
+"""每帧 inter/intra 回退（gwr.setcodec v3 格式）验证。
 
 对同一批 8 帧相关序列（make_sequence 与 validate_set_api.py 一致）分别测量：
   - 集合总字节（含 15 B 集合头 + 每帧 1 B 模式 + 4 B 长度）；
@@ -58,11 +58,14 @@ def parse_frames(blob):
                          "mv_bytes": 0, "total_bytes": 1 + flen + m})
             pos += m
         elif mode == MODE_INTER:
+            resid_mode = blob[pos]
+            pos += 1
             pos += mv_len
             (m,) = struct.unpack(FRAME_LEN, blob[pos:pos + flen])
             pos += flen
-            rows.append({"frame": i, "mode": "inter", "stream_bytes": m,
-                         "mv_bytes": mv_len, "total_bytes": 1 + flen + mv_len + m})
+            rows.append({"frame": i, "mode": "inter", "resid_mode": resid_mode,
+                         "stream_bytes": m, "mv_bytes": mv_len,
+                         "total_bytes": 1 + 1 + flen + mv_len + m})
             pos += m
         else:
             raise ValueError(f"未知模式 {mode}")
@@ -81,7 +84,8 @@ def _measure(name, img, seed):
 
     independent = int(sum(len(v3.wither(x)) for x in seq))
     set_bytes = int(len(blob))
-    fixed = int(struct.calcsize(SET_HDR) + (1 + struct.calcsize(FRAME_LEN)) * len(seq))
+    fixed = int(struct.calcsize(SET_HDR) + (1 + struct.calcsize(FRAME_LEN)) * len(seq)
+                + sum(1 for r in rows if r["mode"] == "inter"))   # inter 残差表示 1 B
     content = set_bytes - fixed
     return {
         "image": name,
@@ -148,10 +152,10 @@ def main():
     new_ratio = float(large_indep / large_set)
     before_ratio = float(prior_api["multi_frame_sets"]["ratio"])
     out = {
-        "experiment": "每帧 inter/intra 回退（gwr.setcodec 格式 v2）",
+        "experiment": "每帧 inter/intra 回退（gwr.setcodec 格式 v3）",
         "settings": {
             "magic": "GWRS",
-            "version": 2,
+            "version": 3,
             "block_size": BLOCK,
             "search_range": SEARCH,
             "mv_bytes_per_block": 2,

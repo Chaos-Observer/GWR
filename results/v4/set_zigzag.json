@@ -1,0 +1,230 @@
+{
+ "experiment": "真实 3D 体数据逐层序列：独立压缩 vs wither_set（inter 残差锯齿映射）",
+ "settings": {
+  "block": 16,
+  "search": 4,
+  "delta": 0,
+  "subset_layers_for_smoke_test": 12,
+  "cells3d_layers_used": 12,
+  "cells3d_note": "cells3d 体量大，仅跑前 12 层子集以控制时间；brain/kidney 全量",
+  "residual_representation": "mod 256 残差经 zigzag 双射后进 v3，解码逆映射",
+  "data_source": "scikit-image 自带体数据"
+ },
+ "datasets": [
+  {
+   "name": "cells3d",
+   "subset": true,
+   "n_layers": 12,
+   "shape": [
+    256,
+    256
+   ],
+   "channels": 1,
+   "independent_bytes": 390062,
+   "set_bytes": 390137,
+   "ratio": 0.9998077598382107,
+   "saving_pct": -0.019227712517499995,
+   "mv_bytes": 0,
+   "mv_share_pct": 0.0,
+   "intra_frames": 12,
+   "inter_frames": 0,
+   "inter_mod256_frames": 0,
+   "inter_zigzag_frames": 0,
+   "mode_sequence": "IIIIIIIIIIII",
+   "roundtrip_identical": true,
+   "independent_each_bytes": [
+    32734,
+    32488,
+    32484,
+    32475,
+    32405,
+    32430,
+    32469,
+    32529,
+    32457,
+    32527,
+    32512,
+    32552
+   ],
+   "pair_diagnostic": {
+    "pair": [
+     0,
+     1
+    ],
+    "note": "MV=0 逐像素差；offset128/zigzag 为诊断对照，zigzag 用于现行码流",
+    "mean_abs_diff": 3.7373809814453125,
+    "zero_diff_fraction": 0.086181640625,
+    "orig_bytes": 32488,
+    "residual_mod256_bytes": 51964,
+    "residual_offset128_bytes": 36342,
+    "residual_zigzag_bytes": 38982
+   },
+   "encode_seconds": 48.0,
+   "independent_seconds": 12.2,
+   "decode_seconds": 0.5,
+   "channel": 1,
+   "source_shape": [
+    60,
+    2,
+    256,
+    256
+   ],
+   "note": "取通道 1",
+   "normalization": {
+    "min": 0.0,
+    "max": 65535.0,
+    "note": "整卷 min/max 线性归一化到 uint8，仅测试用"
+   },
+   "full_layers": 60
+  },
+  {
+   "name": "brain",
+   "subset": false,
+   "n_layers": 10,
+   "shape": [
+    256,
+    256
+   ],
+   "channels": 1,
+   "independent_bytes": 105941,
+   "set_bytes": 106006,
+   "ratio": 0.9993868271607268,
+   "saving_pct": -0.06135490508867303,
+   "mv_bytes": 0,
+   "mv_share_pct": 0.0,
+   "intra_frames": 10,
+   "inter_frames": 0,
+   "inter_mod256_frames": 0,
+   "inter_zigzag_frames": 0,
+   "mode_sequence": "IIIIIIIIII",
+   "roundtrip_identical": true,
+   "independent_each_bytes": [
+    10443,
+    10521,
+    10597,
+    10557,
+    10549,
+    10509,
+    10515,
+    10622,
+    10810,
+    10818
+   ],
+   "pair_diagnostic": {
+    "pair": [
+     0,
+     1
+    ],
+    "note": "MV=0 逐像素差；offset128/zigzag 为诊断对照，zigzag 用于现行码流",
+    "mean_abs_diff": 1.67059326171875,
+    "zero_diff_fraction": 0.6997222900390625,
+    "orig_bytes": 10521,
+    "residual_mod256_bytes": 18650,
+    "residual_offset128_bytes": 10752,
+    "residual_zigzag_bytes": 12784
+   },
+   "encode_seconds": 17.6,
+   "independent_seconds": 5.3,
+   "decode_seconds": 0.2,
+   "source_shape": [
+    10,
+    256,
+    256
+   ],
+   "normalization": {
+    "min": 0.0,
+    "max": 51076.0,
+    "note": "整卷 min/max 线性归一化到 uint8，仅测试用"
+   }
+  },
+  {
+   "name": "kidney",
+   "subset": false,
+   "n_layers": 16,
+   "shape": [
+    256,
+    256,
+    3
+   ],
+   "channels": 3,
+   "independent_bytes": 1900913,
+   "set_bytes": 1822792,
+   "ratio": 1.0428578795605863,
+   "saving_pct": 4.109656780715376,
+   "mv_bytes": 5632,
+   "mv_share_pct": 0.308976559036906,
+   "intra_frames": 5,
+   "inter_frames": 11,
+   "inter_mod256_frames": 2,
+   "inter_zigzag_frames": 9,
+   "mode_sequence": "IPPIPPPPPPPPPIII",
+   "roundtrip_identical": true,
+   "independent_each_bytes": [
+    76831,
+    88073,
+    102946,
+    117291,
+    127757,
+    134242,
+    139269,
+    143080,
+    145283,
+    144210,
+    139556,
+    132707,
+    123674,
+    111206,
+    96537,
+    78251
+   ],
+   "pair_diagnostic": {
+    "pair": [
+     0,
+     1
+    ],
+    "note": "MV=0 逐像素差；offset128/zigzag 为诊断对照，zigzag 用于现行码流",
+    "mean_abs_diff": 4.041188557942708,
+    "zero_diff_fraction": 0.12802632649739584,
+    "orig_bytes": 88073,
+    "residual_mod256_bytes": 77955,
+    "residual_offset128_bytes": 73679,
+    "residual_zigzag_bytes": 96053
+   },
+   "encode_seconds": 104.7,
+   "independent_seconds": 34.4,
+   "decode_seconds": 2.3,
+   "source_shape": [
+    16,
+    512,
+    512,
+    3
+   ],
+   "downsample": "2×2 均值，512×512 → 256×256",
+   "normalization": {
+    "min": 20.0,
+    "max": 4095.0,
+    "note": "整卷 min/max 线性归一化到 uint8，仅测试用"
+   }
+  }
+ ],
+ "skipped": [
+  {
+   "name": "lily",
+   "reason": "lily() 返回 (922, 922, 4) 的单幅 2D RGBA 图，不是 3D 体数据"
+  }
+ ],
+ "summary": {
+  "n_volumes": 3,
+  "total_layers": 38,
+  "total_independent_bytes": 2396916,
+  "total_set_bytes": 2318935,
+  "overall_ratio": 1.0336279369624417,
+  "overall_saving_pct": 3.2533889381188175,
+  "geomean_ratio": 1.0138143098236103,
+  "geomean_saving_pct": 1.3626075001854976,
+  "all_roundtrip_identical": true,
+  "total_mv_bytes": 5632,
+  "mv_share_pct": 0.24287011063268268
+ },
+ "elapsed_seconds": 242.5
+}

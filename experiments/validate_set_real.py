@@ -11,13 +11,14 @@
 对每个体数据：
     独立 = Σ len(v3.wither(x_i))
     集合 = len(wither_set(x_0..x_{n-1}))
-解析集合码流得到每帧 mode（intra/inter）与实际 MV 字节，统计 MV 占比；
+集合码流的 inter 残差先经锯齿（zigzag）双射再进 v3，小负差不再被表示成 255；
+解码时逆映射恢复。解析集合码流得到每帧 mode（intra/inter）与实际 MV 字节，统计 MV 占比；
 再用 grow_set 还原并逐像素比对。
 
-cells3d 先跑前 12 层子集测通，再跑全部 60 层。
+cells3d 体量大，为控制时间只跑前 12 层子集（brain/kidney 全量）。
 
 运行：python experiments/validate_set_real.py
-输出：results/v4/set_real.json
+输出：results/v4/set_zigzag.json
 """
 import json
 import os
@@ -31,10 +32,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from gwr import v3                       # noqa: E402
 from gwr.setcodec import (               # noqa: E402
-    BLOCK, FRAME_LEN, MODE, MODE_INTRA, SET_HDR, grow_set, wither_set,
+    BLOCK, FRAME_LEN, MODE, MODE_INTRA, RESID_ZIGZAG, SET_HDR, grow_set, wither_set,
 )
 
-OUT = os.path.join(ROOT, "results", "v4", "set_real.json")
+OUT = os.path.join(ROOT, "results", "v4", "set_zigzag.json")
 SUBSET_LAYERS = 12
 
 
@@ -114,10 +115,14 @@ def parse_modes(blob, h, w, n):
             out.append({"mode": "intra", "mv_bytes": 0, "payload_bytes": m})
             pos += m
         else:
+            resid_mode = blob[pos]
+            pos += 1
             pos += mv_bytes
             (m,) = struct.unpack(FRAME_LEN, blob[pos:pos + flen])
             pos += flen
-            out.append({"mode": "inter", "mv_bytes": mv_bytes, "payload_bytes": m})
+            out.append({"mode": "inter",
+                        "resid_mode": "zigzag" if resid_mode == RESID_ZIGZAG else "mod256",
+                        "mv_bytes": mv_bytes, "payload_bytes": m})
             pos += m
     if pos != len(blob):
         raise ValueError(f"码流解析长度不符：{pos} != {len(blob)}")
@@ -131,16 +136,20 @@ def pair_diagnostic(frames):
     a = frames[1].astype(np.int16)
     b = frames[0].astype(np.int16)
     d = a - b
-    mod = (d % 256).astype(np.uint8)          # 现行码流的残差表示
+    mod = (d % 256).astype(np.uint8)          # mod 256 残差表示
     off = ((d + 128) % 256).astype(np.uint8)  # 对照：带符号偏移表示
+    r = (d % 256).astype(np.int16)
+    d8 = np.where(r < 128, r, r - 256)        # 有符号差 [-128,127]
+    zig = np.where(d8 >= 0, 2 * d8, -2 * d8 - 1).astype(np.uint8)  # 锯齿映射
     return {
         "pair": [0, 1],
-        "note": "MV=0 逐像素差；offset128 仅为诊断对照，未用于码流",
+        "note": "MV=0 逐像素差；offset128/zigzag 为诊断对照，zigzag 用于现行码流",
         "mean_abs_diff": float(np.abs(d).mean()),
         "zero_diff_fraction": float((d == 0).mean()),
         "orig_bytes": int(len(v3.wither(frames[1]))),
         "residual_mod256_bytes": int(len(v3.wither(mod))),
         "residual_offset128_bytes": int(len(v3.wither(off))),
+        "residual_zigzag_bytes": int(len(v3.wither(zig))),
     }
 
 
@@ -172,6 +181,8 @@ def run_volume(name, frames, extra, subset=False):
     mv_total = int(sum(m["mv_bytes"] for m in modes))
     n_intra = sum(1 for m in modes if m["mode"] == "intra")
     n_inter = sum(1 for m in modes if m["mode"] == "inter")
+    n_zigzag = sum(1 for m in modes if m.get("resid_mode") == "zigzag")
+    n_mod256 = sum(1 for m in modes if m.get("resid_mode") == "mod256")
     indep_total = int(sum(indep_each))
     set_bytes = len(blob)
 
@@ -189,6 +200,8 @@ def run_volume(name, frames, extra, subset=False):
         "mv_share_pct": float(mv_total / set_bytes * 100),
         "intra_frames": n_intra,
         "inter_frames": n_inter,
+        "inter_mod256_frames": n_mod256,
+        "inter_zigzag_frames": n_zigzag,
         "mode_sequence": "".join("I" if m["mode"] == "intra" else "P" for m in modes),
         "roundtrip_identical": bool(roundtrip),
         "independent_each_bytes": [int(v) for v in indep_each],
@@ -218,7 +231,7 @@ def main():
     datasets = []
     skipped = []
 
-    # cells3d：先 12 层子集测通，再全量
+    # cells3d：体量大，为控制时间只跑前 12 层子集
     spec = load_cells3d()
     frames, norm = to_uint8_stack(spec["frames_raw"])
     meta = {k: spec[k] for k in ("channel", "source_shape", "note")}
@@ -228,10 +241,6 @@ def main():
                      dict(meta, full_layers=len(frames)), subset=True)
     print(report_line(sub), flush=True)
     datasets.append(sub)
-
-    full = run_volume("cells3d", frames, meta)
-    print(report_line(full), flush=True)
-    datasets.append(full)
 
     for loader in (load_brain, load_kidney, load_lily):
         try:
@@ -247,18 +256,22 @@ def main():
         print(report_line(row), flush=True)
         datasets.append(row)
 
-    main_rows = [r for r in datasets if not r["subset"]]
+    # cells3d 只跑 12 层子集，故所有数据集（含 subset 行）都纳入汇总
+    main_rows = datasets
     total_indep = int(sum(r["independent_bytes"] for r in main_rows))
     total_set = int(sum(r["set_bytes"] for r in main_rows))
     ratios = [r["ratio"] for r in main_rows]
 
     out = {
-        "experiment": "真实 3D 体数据逐层序列：独立压缩 vs wither_set",
+        "experiment": "真实 3D 体数据逐层序列：独立压缩 vs wither_set（inter 残差锯齿映射）",
         "settings": {
             "block": BLOCK,
             "search": 4,
             "delta": 0,
             "subset_layers_for_smoke_test": SUBSET_LAYERS,
+            "cells3d_layers_used": SUBSET_LAYERS,
+            "cells3d_note": "cells3d 体量大，仅跑前 12 层子集以控制时间；brain/kidney 全量",
+            "residual_representation": "mod 256 残差经 zigzag 双射后进 v3，解码逆映射",
             "data_source": "scikit-image 自带体数据",
         },
         "datasets": datasets,

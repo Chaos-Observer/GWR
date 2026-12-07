@@ -173,7 +173,7 @@ def main():
         "experiment": "集合压缩 API（gwr.setcodec）验证",
         "settings": {
             "magic": "GWRS",
-            "version": 1,
+            "version": 3,
             "block_size": BLOCK,
             "search_range": SEARCH,
             "metric": "ZSAD on BT.601 luma + MV=(0,0) fallback",

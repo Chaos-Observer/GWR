@@ -9,17 +9,25 @@
       mode=0（inter）：在 BT.601 亮度平面上做 16×16 块匹配
                        （ZSAD 搜索 ±4，并始终保留 MV=(0,0) 候选，按实际残差
                        SAD 逐块取小），残差 r_i = (x_i − warp(x_{i-1}, MV)) mod 256
-                       再交给 v3 压缩，MV 每块 2 字节（int8 dy, int8 dx）如实计入。
+                       有两种表示，逐帧取 v3 体积较小者并写 resid_mode：
+                         resid_mode=0：直接压 r
+                         resid_mode=1：锯齿（zigzag）双射后压
+                           d = r if r < 128 else r - 256（有符号差, [-128,127]）
+                           u = 2d (d>=0) / -2d-1 (d<0)，双射到 [0,255]
+                           解码按逆映射恢复 r = d mod 256
+                       MV 每块 2 字节（int8 dy, int8 dx）如实计入。
     首帧无参考，必为 intra。因每帧取 min(inter, intra)，集合总体积绝不大于
     「全部帧独立压缩之和 + 固定头部」。
 
 码流（全部小端）：
-    b"GWRS" | version(u1=2) | block(u1) | h(u2) | w(u2) | C(u1) | n(u4)
+    b"GWRS" | version(u1=3) | block(u1) | h(u2) | w(u2) | C(u1) | n(u4)
     frame[i] : mode(u1)
         mode=1 intra : len(u4) + v3 码流(原图)
-        mode=0 inter : MV 原始字节（nby·nbx·2） + len(u4) + v3 码流(残差)
+        mode=0 inter : resid_mode(u1) + MV 原始字节（nby·nbx·2）
+                       + len(u4) + v3 码流(残差)
 其中 nby = ceil(h/block)、nbx = ceil(w/block)，C=1 灰度 / C=3 彩色。
-固定头部 = 15 B 集合头 + 每帧 5 B（mode 1 B + 长度 4 B）。
+固定头部 = 15 B 集合头 + 每帧 5 B（mode 1 B + 长度 4 B）；inter 帧另加 1 B
+resid_mode（该字节被逐帧取小吸收，不破坏「不劣于独立压缩」上界）。
 """
 import struct
 
@@ -28,11 +36,13 @@ import numpy as np
 from . import v3
 
 MAGIC = b"GWRS"
-VERSION = 2
+VERSION = 3
 BLOCK = 16
 SEARCH = 4
 MODE_INTER = 0
 MODE_INTRA = 1
+RESID_MOD256 = 0
+RESID_ZIGZAG = 1
 SET_HDR = "<4sBBHHBI"          # magic, version, block, h, w, C, n
 FRAME_LEN = "<I"
 MODE = "<B"
@@ -45,6 +55,26 @@ def _diff_u8(cur, prev):
 
 def _add_u8(diff, prev):
     return ((diff.astype(np.int16) + prev.astype(np.int16)) % 256).astype(np.uint8)
+
+
+def _zigzag_residual(resid):
+    """mod 256 残差 → 锯齿（zigzag）uint8 双射。
+
+    r ∈ [0,255] → d = r if r < 128 else r - 256（有符号差, [-128,127]）
+                → u = 2d (d>=0) 或 -2d-1 (d<0)，双射到 [0,255]。
+    小负差 −1 映射为 1（而非 255），不破坏后续空间预测。
+    """
+    d = resid.astype(np.int16)
+    d = np.where(d < 128, d, d - 256)
+    u = np.where(d >= 0, 2 * d, -2 * d - 1)
+    return u.astype(np.uint8)
+
+
+def _unzigzag_residual(u):
+    """锯齿 uint8 逆映射回 mod 256 残差（_zigzag_residual 的逆）。"""
+    u = u.astype(np.int16)
+    d = np.where((u & 1) == 0, u >> 1, -((u + 1) >> 1))
+    return (d % 256).astype(np.uint8)
 
 
 def _luma(img):
@@ -204,15 +234,22 @@ def wither_set(images, delta=0) -> bytes:
         mv = block_match(cur, prev)
         warped = warp_prediction(prev, mv)
         resid = _diff_u8(cur, warped)
-        inter = v3.wither(resid, delta)
+        inter_mod = v3.wither(resid, delta)
+        inter_zig = v3.wither(_zigzag_residual(resid), delta)
+        if len(inter_zig) < len(inter_mod):
+            resid_mode, inter = RESID_ZIGZAG, inter_zig
+        else:
+            resid_mode, inter = RESID_MOD256, inter_mod
         mv_raw = np.stack([mv[..., 0], mv[..., 1]], axis=-1).astype(np.int8).tobytes()
 
-        if len(intra) <= len(mv_raw) + len(inter):
+        # inter 帧比 intra 多 1 B resid_mode，一并计入比较，保证不劣于独立压缩。
+        if len(intra) <= 1 + len(mv_raw) + len(inter):
             parts.append(struct.pack(MODE, MODE_INTRA))
             parts.append(struct.pack(FRAME_LEN, len(intra)))
             parts.append(intra)
         else:
             parts.append(struct.pack(MODE, MODE_INTER))
+            parts.append(struct.pack(MODE, resid_mode))
             parts.append(mv_raw)
             parts.append(struct.pack(FRAME_LEN, len(inter)))
             parts.append(inter)
@@ -255,6 +292,8 @@ def grow_set(blob) -> list:
             prev = v3.grow(blob[pos:pos + m])
             pos += m
         elif mode == MODE_INTER:
+            resid_mode = struct.unpack(MODE, blob[pos:pos + mlen])[0]
+            pos += mlen
             mv = np.frombuffer(blob[pos:pos + mv_bytes], dtype=np.int8).reshape(
                 nby, nbx, 2).astype(np.int16)
             pos += mv_bytes
@@ -262,6 +301,10 @@ def grow_set(blob) -> list:
             pos += flen
             resid = v3.grow(blob[pos:pos + m])
             pos += m
+            if resid_mode == RESID_ZIGZAG:
+                resid = _unzigzag_residual(resid)
+            elif resid_mode != RESID_MOD256:
+                raise ValueError(f"未知残差表示: {resid_mode}")
             warped = warp_prediction(prev, mv)
             prev = _add_u8(resid, warped)
         else:
