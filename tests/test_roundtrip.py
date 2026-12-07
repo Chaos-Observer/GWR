@@ -211,10 +211,54 @@ def test_set_mixed_roundtrip():
     assert len(blob) <= bound, (len(blob), bound)
 
 
+def test_u16_gray_roundtrip():
+    """uint16 灰度 64×64（含 0 / 65535 边界值）严格可逆，dtype 保持 uint16。"""
+    from gwr import v3
+
+    y, x = np.mgrid[0:64, 0:64]
+    img = np.rint(30000 + 20000 * np.sin(x / 7) * np.cos(y / 9))
+    img = np.clip(img, 0, 65535).astype(np.uint16)
+    img[0, 0], img[0, -1], img[-1, 0], img[-1, -1] = 0, 65535, 65535, 0
+    blob = v3.wither(img)
+    rec = v3.grow(blob)
+    assert rec.dtype == np.uint16 and rec.shape == img.shape
+    assert (rec == img).all()
+    assert blob[4] == 16          # 头部记录位深
+
+
+def test_u16_color_roundtrip():
+    """uint16 彩色 37×53（非 2 的幂）严格可逆。"""
+    from gwr import v3
+
+    y, x = np.mgrid[0:37, 0:53]
+    base = 30000 + 25000 * np.sin(x / 6) * np.cos(y / 5)
+    img = np.stack([base, 65535 - base, 0.5 * base + 10000], -1)
+    img = np.clip(np.rint(img), 0, 65535).astype(np.uint16)
+    img[0, 0] = [0, 65535, 12345]
+    rec = v3.grow(v3.wither(img))
+    assert rec.dtype == np.uint16 and rec.shape == img.shape
+    assert (rec == img).all()
+
+
+def test_12bit_roundtrip():
+    """12 位数据（值域 0..4095，存为 uint16）严格可逆，头部位深记为 12。"""
+    from gwr import v3
+
+    y, x = np.mgrid[0:48, 0:48]
+    img = np.clip(np.rint(2000 + 1500 * np.sin(x / 8) * np.cos(y / 11)), 0, 4095)
+    img = img.astype(np.uint16)
+    img[3, 5], img[10, 10] = 0, 4095
+    blob = v3.wither(img)
+    rec = v3.grow(blob)
+    assert rec.dtype == np.uint16 and (rec == img).all()
+    assert blob[4] == 12
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
                test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip,
-               test_set_roundtrip, test_set_mixed_roundtrip):
+               test_set_roundtrip, test_set_mixed_roundtrip,
+               test_u16_gray_roundtrip, test_u16_color_roundtrip, test_12bit_roundtrip):
         fn()
         print("ok", fn.__name__)
