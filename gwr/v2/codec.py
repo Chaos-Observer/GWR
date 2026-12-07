@@ -93,20 +93,10 @@ def _unpack_table(b):
     return tab
 
 
-def _spatial(img, bound, mode):
-    """像素域路径编码；返回 (码流, 重建图)。
-    mode=0 纯 MED；mode=1 预测器库 + EMA；mode=2 上下文表（表随流头部下发）。"""
-    h, w = img.shape[:2]
-    chans = _channels_fwd(img, True)
-    tabs, tab_bytes = [], b""
-    if mode == 2:
-        for ci, ch in enumerate(chans):
-            tab = np.empty(S.CTX_N, np.int64)
-            S.train_table(np.ascontiguousarray(ch), ci, bound, tab)
-            tabs.append(tab)
-            tab_bytes += _pack_table(tab)
+def _spatial_encode(chans, bound, mode, tabs, nbytes):
+    """单遍编码；返回 (码流, 重建图, 各通道重建平面)。"""
     empty_tab = np.zeros(0, np.int64)
-    st, buf = K.new_encoder(img.size * 8 + 4096)
+    st, buf = K.new_encoder(nbytes)
     P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
     recs, empty = [], np.zeros((0, 0), np.int64)
     luma_E = empty
@@ -120,7 +110,42 @@ def _spatial(img, bound, mode):
         recs.append(rec)
     n = K.finish(st, buf)
     out = np.clip(recs[0] if len(recs) == 1 else T.ycocg_r_inv(recs), 0, 255).astype(np.uint8)
-    return tab_bytes + bytes(buf[:n]), out
+    return bytes(buf[:n]), out, recs
+
+
+def _train_tables(planes, bound):
+    """逐通道统计上下文表（每平面 180 项预测器编号）。"""
+    tabs = []
+    for ci, p in enumerate(planes):
+        tab = np.empty(S.CTX_N, np.int64)
+        S.train_table(np.ascontiguousarray(p), ci, bound, tab)
+        tabs.append(tab)
+    return tabs
+
+
+def _spatial(img, bound, mode):
+    """像素域路径编码；返回 (码流, 重建图)。
+    mode=0 纯 MED；mode=1 预测器库 + EMA；mode=2 上下文表（表随流头部下发）。
+    模式 2 在 bound>0 时做两遍迭代：T0 用原值训练并编码得到重建平面；T1 用重建值重新训练再编码；
+    取较小码流，对应表写入流头（解码端仍只按流头的表查表）。
+    bound==0（严格无损）时 rec≡x，T1 与 T0 逐位相同，故跳过第二遍，省去一份零收益的耗时。"""
+    chans = _channels_fwd(img, True)
+    nbytes = img.size * 8 + 4096
+    if mode != 2:
+        body, out, _ = _spatial_encode(chans, bound, mode, None, nbytes)
+        return body, out
+    tabs0 = _train_tables(chans, bound)
+    body0, out0, rec0 = _spatial_encode(chans, bound, mode, tabs0, nbytes)
+    if bound <= 0:
+        return b"".join(_pack_table(t) for t in tabs0) + body0, out0
+    tabs1 = _train_tables(rec0, bound)
+    body1, out1, _ = _spatial_encode(chans, bound, mode, tabs1, nbytes)
+    if len(body1) < len(body0):
+        tabs, body, out = tabs1, body1, out1
+    else:
+        tabs, body, out = tabs0, body0, out0
+    tab_bytes = b"".join(_pack_table(t) for t in tabs)
+    return tab_bytes + body, out
 
 
 def _spatial_best(img, bound):

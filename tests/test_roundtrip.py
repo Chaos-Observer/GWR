@@ -134,9 +134,33 @@ def test_spatial_ctxbank_roundtrip():
         assert (C2._unpack_table(C2._pack_table(tab)) == tab).all()
 
 
+def test_spatial_twopass_roundtrip():
+    """模式 2 两遍迭代（bound>0 时启用第二遍）：仍能由流头表严格解码，误差不超界且不回退。"""
+    from gwr.v2 import codec as C2
+
+    y, x = np.mgrid[0:47, 0:63]
+    gray = (128 + 60 * np.sin(x / 7) * np.cos(y / 8)).astype(np.uint8)
+    rgb = np.stack([gray, gray[::-1], 255 - gray], -1)
+    for img in (gray, rgb):
+        h, w = img.shape[:2]
+        C = 1 if img.ndim == 2 else 3
+        for bound in (1, 3):
+            body, rec = C2._spatial(img, bound, 2)
+            # 彩色经 YCoCg-R 逆变换误差最多放大 2 倍（与既有近无损测试口径一致）
+            cap = bound if img.ndim == 2 else 2 * bound
+            assert np.abs(rec.astype(int) - img).max() <= cap
+            dec = C2._spatial_dec(b"\x02" + body, h, w, C, bound)
+            assert (dec == rec).all(), (img.shape, bound)
+            # 两遍取小 ⇒ 不会比只用原值表 T0 更大（表字节数固定）
+            chans = C2._channels_fwd(img, True)
+            tabs0 = C2._train_tables(chans, bound)
+            body0, _, _ = C2._spatial_encode(chans, bound, 2, tabs0, img.size * 8 + 4096)
+            assert len(body) <= C * C2.S.CTX_BYTES + len(body0)
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
-               test_spatial_ctxbank_roundtrip):
+               test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip):
         fn()
         print("ok", fn.__name__)
