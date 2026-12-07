@@ -14,113 +14,113 @@
   ],
   "block_size": 16,
   "search_range": 4,
-  "metric": "SAD on BT.601 luma",
+  "metric": "ZSAD on BT.601 luma + MV=(0,0) fallback by actual residual SAD",
   "mv_bytes_per_block": 2,
   "workers": 8
  },
  "totals": {
   "independent_bytes": 23143168,
   "naive_delta_bytes": 29642025,
-  "aligned_delta_bytes": 7973718,
-  "aligned_ratio": 2.902431212139682,
-  "aligned_saving_pct": 65.54612575080473,
+  "aligned_delta_bytes": 6101739,
+  "aligned_ratio": 3.7928806853259376,
+  "aligned_saving_pct": 73.63481525087663,
   "naive_ratio": 0.7807552959016801,
   "naive_saving_pct": -28.08110367603951,
-  "geomean_ratio": 2.5958127807134725,
-  "geomean_saving_pct": 61.47642050960451,
+  "geomean_ratio": 3.1253525432012954,
+  "geomean_saving_pct": 68.00360963516452,
   "mv_bytes": 238308,
-  "mv_share_of_aligned_pct": 2.98866852326606,
+  "mv_share_of_aligned_pct": 3.9055751155531233,
   "mv_bytes_per_frame_avg": 1480.1739130434783
  },
  "shift_frames": {
   "n_frames": 92,
   "independent_bytes": 11158232,
   "naive_residual_bytes": 19789713,
-  "aligned_residual_bytes": 131299,
+  "aligned_residual_bytes": 249828,
   "mv_bytes": 136176,
-  "zero_fraction": 0.995374577415152,
-  "mean_abs_signed_residual": 0.12203254326467039,
-  "aligned_frame_total": 267475,
-  "aligned_vs_independent_ratio": 0.023971091477574584,
-  "aligned_vs_naive_ratio": 0.013515860487719049
+  "zero_fraction": 0.9913653908369394,
+  "mean_abs_signed_residual": 0.14270336016942323,
+  "aligned_frame_total": 386004,
+  "aligned_vs_independent_ratio": 0.03459365247110833,
+  "aligned_vs_naive_ratio": 0.019505285397519407
  },
  "by_transition": [
   {
    "to": "水平左移1",
    "independent_bytes": 2789627,
    "naive_residual_bytes": 4849295,
-   "aligned_residual_bytes": 15891,
+   "aligned_residual_bytes": 32653,
    "mv_bytes": 34044,
-   "aligned_frame_total": 49935,
-   "aligned_vs_independent_ratio": 0.017900242577233445,
-   "mean_zero_fraction": 0.9974176780013773,
-   "mean_abs_signed_residual": 0.10071615395413389
+   "aligned_frame_total": 66697,
+   "aligned_vs_independent_ratio": 0.023908931194027015,
+   "mean_zero_fraction": 0.9959660382371953,
+   "mean_abs_signed_residual": 0.09784394343290848
   },
   {
    "to": "水平右移1",
    "independent_bytes": 2788742,
    "naive_residual_bytes": 4926494,
-   "aligned_residual_bytes": 29462,
+   "aligned_residual_bytes": 59879,
    "mv_bytes": 34044,
-   "aligned_frame_total": 63506,
-   "aligned_vs_independent_ratio": 0.02277227509751709,
-   "mean_zero_fraction": 0.9961676078309326,
-   "mean_abs_signed_residual": 0.10787848960954634
+   "aligned_frame_total": 93923,
+   "aligned_vs_independent_ratio": 0.033679343589331674,
+   "mean_zero_fraction": 0.992305799590812,
+   "mean_abs_signed_residual": 0.1283274294914815
   },
   {
    "to": "垂直上移1",
    "independent_bytes": 2789104,
    "naive_residual_bytes": 5036333,
-   "aligned_residual_bytes": 33670,
+   "aligned_residual_bytes": 57379,
    "mv_bytes": 34044,
-   "aligned_frame_total": 67714,
-   "aligned_vs_independent_ratio": 0.02427804771711632,
-   "mean_zero_fraction": 0.9952790271152334,
-   "mean_abs_signed_residual": 0.1390441508087712
+   "aligned_frame_total": 91423,
+   "aligned_vs_independent_ratio": 0.03277862711465761,
+   "mean_zero_fraction": 0.99058724015756,
+   "mean_abs_signed_residual": 0.1600854570225469
   },
   {
    "to": "垂直下移1",
    "independent_bytes": 2790759,
    "naive_residual_bytes": 4977591,
-   "aligned_residual_bytes": 52276,
+   "aligned_residual_bytes": 99917,
    "mv_bytes": 34044,
-   "aligned_frame_total": 86320,
-   "aligned_vs_independent_ratio": 0.030930653632219765,
-   "mean_zero_fraction": 0.9926339967130638,
-   "mean_abs_signed_residual": 0.14049137868623027
+   "aligned_frame_total": 133961,
+   "aligned_vs_independent_ratio": 0.04800163683069731,
+   "mean_zero_fraction": 0.9866024853621893,
+   "mean_abs_signed_residual": 0.18455661073075608
   },
   {
    "to": "亮度+1",
    "independent_bytes": 2785009,
    "naive_residual_bytes": 4487873,
-   "aligned_residual_bytes": 486323,
+   "aligned_residual_bytes": 168910,
    "mv_bytes": 34044,
-   "aligned_frame_total": 520367,
-   "aligned_vs_independent_ratio": 0.1868457157589078,
-   "mean_zero_fraction": 0.07054827629579692,
-   "mean_abs_signed_residual": 0.9913830368397988
+   "aligned_frame_total": 202954,
+   "aligned_vs_independent_ratio": 0.07287373218542562,
+   "mean_zero_fraction": 0.04098867038097049,
+   "mean_abs_signed_residual": 0.9931764562840083
   },
   {
    "to": "亮度-2",
    "independent_bytes": 2777007,
    "naive_residual_bytes": 32829,
-   "aligned_residual_bytes": 1188700,
+   "aligned_residual_bytes": 88080,
    "mv_bytes": 34044,
-   "aligned_frame_total": 1222744,
-   "aligned_vs_independent_ratio": 0.4403100172235792,
-   "mean_zero_fraction": 0.02582047760461291,
-   "mean_abs_signed_residual": 2.723517773265748
+   "aligned_frame_total": 122124,
+   "aligned_vs_independent_ratio": 0.04397684269431082,
+   "mean_zero_fraction": 0.0011537211840224606,
+   "mean_abs_signed_residual": 2.8518258767129057
   },
   {
    "to": "轻微噪声(σ=1)",
    "independent_bytes": 3636895,
    "naive_residual_bytes": 2545585,
-   "aligned_residual_bytes": 3143063,
+   "aligned_residual_bytes": 2570588,
    "mv_bytes": 34044,
-   "aligned_frame_total": 3177107,
-   "aligned_vs_independent_ratio": 0.8735767735939586,
-   "mean_zero_fraction": 0.11445389067888026,
-   "mean_abs_signed_residual": 1.871532886861166
+   "aligned_frame_total": 2604632,
+   "aligned_vs_independent_ratio": 0.716169149782988,
+   "mean_zero_fraction": 0.09534677684265365,
+   "mean_abs_signed_residual": 1.9111822319694252
   }
  ],
  "decode_verification": {
@@ -264,7 +264,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 261.93
+   "encode_seconds": 259.83
   },
   {
    "image": "astronaut",
@@ -280,81 +280,81 @@
    ],
    "independent_bytes": 2767000,
    "naive_delta_bytes": 3721348,
-   "aligned_delta_bytes": 932509,
-   "ratio_independent_over_aligned": 2.967263586732139,
-   "aligned_pct_of_independent": 33.70108420672208,
+   "aligned_delta_bytes": 679417,
+   "ratio_independent_over_aligned": 4.072609310629555,
+   "aligned_pct_of_independent": 24.55428261655222,
    "mv_bytes": 14336,
-   "mv_share_pct": 1.5373578163856865,
+   "mv_share_pct": 2.1100443468444268,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 342231,
      "naive_residual_bytes": 631403,
-     "aligned_residual_bytes": 1501,
+     "aligned_residual_bytes": 8754,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3549,
-     "zero_fraction": 0.9980303446451823,
-     "mean_abs_signed_residual": 0.1236584981282552
+     "aligned_frame_total": 10802,
+     "zero_fraction": 0.9910100301106771,
+     "mean_abs_signed_residual": 0.14237213134765625
     },
     {
      "to": "水平右移1",
      "independent_bytes": 342109,
      "naive_residual_bytes": 605783,
-     "aligned_residual_bytes": 3250,
+     "aligned_residual_bytes": 15496,
      "mv_bytes": 2048,
-     "aligned_frame_total": 5298,
-     "zero_fraction": 0.9962628682454427,
-     "mean_abs_signed_residual": 0.1362126668294271
+     "aligned_frame_total": 17544,
+     "zero_fraction": 0.9821217854817709,
+     "mean_abs_signed_residual": 0.19607162475585938
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 342098,
      "naive_residual_bytes": 625203,
-     "aligned_residual_bytes": 2678,
+     "aligned_residual_bytes": 4981,
      "mv_bytes": 2048,
-     "aligned_frame_total": 4726,
-     "zero_fraction": 0.9970995585123698,
-     "mean_abs_signed_residual": 0.15261459350585938
+     "aligned_frame_total": 7029,
+     "zero_fraction": 0.9949671427408854,
+     "mean_abs_signed_residual": 0.16298294067382812
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 342194,
      "naive_residual_bytes": 637025,
-     "aligned_residual_bytes": 3657,
+     "aligned_residual_bytes": 22075,
      "mv_bytes": 2048,
-     "aligned_frame_total": 5705,
-     "zero_fraction": 0.9963849385579427,
-     "mean_abs_signed_residual": 0.1534550984700521
+     "aligned_frame_total": 24123,
+     "zero_fraction": 0.9753430684407552,
+     "mean_abs_signed_residual": 0.22146987915039062
     },
     {
      "to": "亮度+1",
      "independent_bytes": 341736,
      "naive_residual_bytes": 614730,
-     "aligned_residual_bytes": 6531,
+     "aligned_residual_bytes": 3870,
      "mv_bytes": 2048,
-     "aligned_frame_total": 8579,
-     "zero_fraction": 0.004160563151041667,
-     "mean_abs_signed_residual": 1.0088081359863281
+     "aligned_frame_total": 5918,
+     "zero_fraction": 0.0021349589029947915,
+     "mean_abs_signed_residual": 1.01025390625
     },
     {
      "to": "亮度-2",
      "independent_bytes": 338843,
      "naive_residual_bytes": 9851,
-     "aligned_residual_bytes": 220044,
+     "aligned_residual_bytes": 11912,
      "mv_bytes": 2048,
-     "aligned_frame_total": 222092,
-     "zero_fraction": 0.03197479248046875,
-     "mean_abs_signed_residual": 2.7119738260904946
+     "aligned_frame_total": 13960,
+     "zero_fraction": 0.0003458658854166667,
+     "mean_abs_signed_residual": 2.7575391133626304
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 375926,
      "naive_residual_bytes": 255490,
-     "aligned_residual_bytes": 338649,
+     "aligned_residual_bytes": 256130,
      "mv_bytes": 2048,
-     "aligned_frame_total": 340697,
-     "zero_fraction": 0.14627965291341147,
-     "mean_abs_signed_residual": 1.8823750813802083
+     "aligned_frame_total": 258178,
+     "zero_fraction": 0.13488642374674478,
+     "mean_abs_signed_residual": 1.8154500325520833
     }
    ],
    "verify": {
@@ -371,7 +371,7 @@
     ],
     "passed": true
    },
-   "encode_seconds": 367.21
+   "encode_seconds": 354.73
   },
   {
    "image": "ihc",
@@ -387,85 +387,85 @@
    ],
    "independent_bytes": 2449500,
    "naive_delta_bytes": 3011693,
-   "aligned_delta_bytes": 595729,
-   "ratio_independent_over_aligned": 4.111768941918221,
-   "aligned_pct_of_independent": 24.320432741375793,
+   "aligned_delta_bytes": 591048,
+   "ratio_independent_over_aligned": 4.144333455150851,
+   "aligned_pct_of_independent": 24.129332516840172,
    "mv_bytes": 14336,
-   "mv_share_pct": 2.4064633415529544,
+   "mv_share_pct": 2.42552212341468,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 299160,
      "naive_residual_bytes": 464137,
-     "aligned_residual_bytes": 1592,
+     "aligned_residual_bytes": 1664,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3640,
-     "zero_fraction": 0.9978612263997396,
-     "mean_abs_signed_residual": 0.1011517842610677
+     "aligned_frame_total": 3712,
+     "zero_fraction": 0.9979209899902344,
+     "mean_abs_signed_residual": 0.10107040405273438
     },
     {
      "to": "水平右移1",
      "independent_bytes": 298814,
      "naive_residual_bytes": 504558,
-     "aligned_residual_bytes": 2545,
+     "aligned_residual_bytes": 2662,
      "mv_bytes": 2048,
-     "aligned_frame_total": 4593,
-     "zero_fraction": 0.9964879353841146,
-     "mean_abs_signed_residual": 0.11457316080729167
+     "aligned_frame_total": 4710,
+     "zero_fraction": 0.996191660563151,
+     "mean_abs_signed_residual": 0.11485799153645833
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 298877,
      "naive_residual_bytes": 507026,
-     "aligned_residual_bytes": 2378,
+     "aligned_residual_bytes": 2463,
      "mv_bytes": 2048,
-     "aligned_frame_total": 4426,
-     "zero_fraction": 0.9960009256998698,
-     "mean_abs_signed_residual": 0.15357081095377603
+     "aligned_frame_total": 4511,
+     "zero_fraction": 0.9960187276204427,
+     "mean_abs_signed_residual": 0.15354283650716147
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 300070,
      "naive_residual_bytes": 505573,
-     "aligned_residual_bytes": 2797,
+     "aligned_residual_bytes": 2823,
      "mv_bytes": 2048,
-     "aligned_frame_total": 4845,
-     "zero_fraction": 0.996063232421875,
-     "mean_abs_signed_residual": 0.15345382690429688
+     "aligned_frame_total": 4871,
+     "zero_fraction": 0.9961318969726562,
+     "mean_abs_signed_residual": 0.15334955851236978
     },
     {
      "to": "亮度+1",
      "independent_bytes": 298386,
      "naive_residual_bytes": 464763,
-     "aligned_residual_bytes": 1586,
+     "aligned_residual_bytes": 1464,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3634,
-     "zero_fraction": 0.0004412333170572917,
-     "mean_abs_signed_residual": 1.0085894266764324
+     "aligned_frame_total": 3512,
+     "zero_fraction": 0.000232696533203125,
+     "mean_abs_signed_residual": 1.0084889729817708
     },
     {
      "to": "亮度-2",
      "independent_bytes": 298390,
      "naive_residual_bytes": 349,
-     "aligned_residual_bytes": 4466,
+     "aligned_residual_bytes": 349,
      "mv_bytes": 2048,
-     "aligned_frame_total": 6514,
-     "zero_fraction": 0.0006663004557291666,
-     "mean_abs_signed_residual": 2.9983393351236978
+     "aligned_frame_total": 2397,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.9998690287272134
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 357423,
      "naive_residual_bytes": 266907,
-     "aligned_residual_bytes": 267649,
+     "aligned_residual_bytes": 266907,
      "mv_bytes": 2048,
-     "aligned_frame_total": 269697,
-     "zero_fraction": 0.060321807861328125,
-     "mean_abs_signed_residual": 2.0132980346679688
+     "aligned_frame_total": 268955,
+     "zero_fraction": 0.06008021036783854,
+     "mean_abs_signed_residual": 2.013544718424479
     }
    ],
    "verify": null,
-   "encode_seconds": 258.97
+   "encode_seconds": 262.68
   },
   {
    "image": "coffee",
@@ -481,85 +481,85 @@
    ],
    "independent_bytes": 1938789,
    "naive_delta_bytes": 2676173,
-   "aligned_delta_bytes": 665924,
-   "ratio_independent_over_aligned": 2.91142682948805,
-   "aligned_pct_of_independent": 34.34741996163584,
+   "aligned_delta_bytes": 480564,
+   "ratio_independent_over_aligned": 4.034403326091842,
+   "aligned_pct_of_independent": 24.786812799123574,
    "mv_bytes": 9856,
-   "mv_share_pct": 1.4800487743346087,
+   "mv_share_pct": 2.050923498222921,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 239682,
      "naive_residual_bytes": 463559,
-     "aligned_residual_bytes": 1324,
+     "aligned_residual_bytes": 5175,
      "mv_bytes": 1408,
-     "aligned_frame_total": 2732,
-     "zero_fraction": 0.9980621487047898,
-     "mean_abs_signed_residual": 0.10949718963831867
+     "aligned_frame_total": 6583,
+     "zero_fraction": 0.9907040414222874,
+     "mean_abs_signed_residual": 0.13993004643206255
     },
     {
      "to": "水平右移1",
      "independent_bytes": 239511,
      "naive_residual_bytes": 464589,
-     "aligned_residual_bytes": 2595,
+     "aligned_residual_bytes": 5159,
      "mv_bytes": 1408,
-     "aligned_frame_total": 4003,
-     "zero_fraction": 0.9963591306207233,
-     "mean_abs_signed_residual": 0.13550067204301075
+     "aligned_frame_total": 6567,
+     "zero_fraction": 0.9920672195747801,
+     "mean_abs_signed_residual": 0.14182398582600195
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 239751,
      "naive_residual_bytes": 461054,
-     "aligned_residual_bytes": 6186,
+     "aligned_residual_bytes": 8671,
      "mv_bytes": 1408,
-     "aligned_frame_total": 7594,
-     "zero_fraction": 0.9893981396627566,
-     "mean_abs_signed_residual": 0.26793896627565983
+     "aligned_frame_total": 10079,
+     "zero_fraction": 0.9850050403225806,
+     "mean_abs_signed_residual": 0.3155509225317693
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 239740,
      "naive_residual_bytes": 455752,
-     "aligned_residual_bytes": 9680,
+     "aligned_residual_bytes": 17675,
      "mv_bytes": 1408,
-     "aligned_frame_total": 11088,
-     "zero_fraction": 0.983895787512219,
-     "mean_abs_signed_residual": 0.28413482099217985
+     "aligned_frame_total": 19083,
+     "zero_fraction": 0.9681695992179863,
+     "mean_abs_signed_residual": 0.5614766617790812
     },
     {
      "to": "亮度+1",
      "independent_bytes": 239399,
      "naive_residual_bytes": 410890,
-     "aligned_residual_bytes": 47007,
+     "aligned_residual_bytes": 13699,
      "mv_bytes": 1408,
-     "aligned_frame_total": 48415,
-     "zero_fraction": 0.02929305657380254,
-     "mean_abs_signed_residual": 1.0655719238758554
+     "aligned_frame_total": 15107,
+     "zero_fraction": 0.007258828201368524,
+     "mean_abs_signed_residual": 1.057035832111437
     },
     {
      "to": "亮度-2",
      "independent_bytes": 239091,
      "naive_residual_bytes": 3521,
-     "aligned_residual_bytes": 121501,
+     "aligned_residual_bytes": 3521,
      "mv_bytes": 1408,
-     "aligned_frame_total": 122909,
-     "zero_fraction": 0.028241080156402736,
-     "mean_abs_signed_residual": 2.8880914742179864
+     "aligned_frame_total": 4929,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.985869913856305
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 262192,
      "naive_residual_bytes": 177385,
-     "aligned_residual_bytes": 228352,
+     "aligned_residual_bytes": 177385,
      "mv_bytes": 1408,
-     "aligned_frame_total": 229760,
-     "zero_fraction": 0.08192242485337244,
-     "mean_abs_signed_residual": 1.9980316012952102
+     "aligned_frame_total": 178793,
+     "zero_fraction": 0.0640483718230694,
+     "mean_abs_signed_residual": 1.9995933376099706
     }
    ],
    "verify": null,
-   "encode_seconds": 245.89
+   "encode_seconds": 238.35
   },
   {
    "image": "grass",
@@ -652,7 +652,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 237.13
+   "encode_seconds": 236.29
   },
   {
    "image": "retina",
@@ -668,85 +668,85 @@
    ],
    "independent_bytes": 1656805,
    "naive_delta_bytes": 2801858,
-   "aligned_delta_bytes": 805032,
-   "ratio_independent_over_aligned": 2.058061046020531,
-   "aligned_pct_of_independent": 48.58942361955692,
+   "aligned_delta_bytes": 480984,
+   "ratio_independent_over_aligned": 3.4446156213096484,
+   "aligned_pct_of_independent": 29.030815334333248,
    "mv_bytes": 14336,
-   "mv_share_pct": 1.7807987757008419,
+   "mv_share_pct": 2.9805565257887996,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 194896,
      "naive_residual_bytes": 467082,
-     "aligned_residual_bytes": 493,
+     "aligned_residual_bytes": 477,
      "mv_bytes": 2048,
-     "aligned_frame_total": 2541,
-     "zero_fraction": 0.9996070861816406,
-     "mean_abs_signed_residual": 0.0004971822102864584
+     "aligned_frame_total": 2525,
+     "zero_fraction": 0.9996528625488281,
+     "mean_abs_signed_residual": 0.0004488627115885417
     },
     {
      "to": "水平右移1",
      "independent_bytes": 194871,
      "naive_residual_bytes": 496936,
-     "aligned_residual_bytes": 837,
+     "aligned_residual_bytes": 821,
      "mv_bytes": 2048,
-     "aligned_frame_total": 2885,
-     "zero_fraction": 0.9993120829264323,
-     "mean_abs_signed_residual": 0.001018524169921875
+     "aligned_frame_total": 2869,
+     "zero_fraction": 0.9993336995442709,
+     "mean_abs_signed_residual": 0.0009943644205729167
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 194891,
      "naive_residual_bytes": 488409,
-     "aligned_residual_bytes": 705,
+     "aligned_residual_bytes": 686,
      "mv_bytes": 2048,
-     "aligned_frame_total": 2753,
-     "zero_fraction": 0.9986152648925781,
-     "mean_abs_signed_residual": 0.0018463134765625
+     "aligned_frame_total": 2734,
+     "zero_fraction": 0.998650868733724,
+     "mean_abs_signed_residual": 0.00180816650390625
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 194889,
      "naive_residual_bytes": 496679,
-     "aligned_residual_bytes": 839,
+     "aligned_residual_bytes": 828,
      "mv_bytes": 2048,
-     "aligned_frame_total": 2887,
-     "zero_fraction": 0.9985326131184896,
-     "mean_abs_signed_residual": 0.002349853515625
+     "aligned_frame_total": 2876,
+     "zero_fraction": 0.9985173543294271,
+     "mean_abs_signed_residual": 0.0023625691731770835
     },
     {
      "to": "亮度+1",
      "independent_bytes": 194820,
      "naive_residual_bytes": 392693,
-     "aligned_residual_bytes": 8956,
+     "aligned_residual_bytes": 2816,
      "mv_bytes": 2048,
-     "aligned_frame_total": 11004,
-     "zero_fraction": 0.009100596110026041,
-     "mean_abs_signed_residual": 0.9978688557942709
+     "aligned_frame_total": 4864,
+     "zero_fraction": 0.0034739176432291665,
+     "mean_abs_signed_residual": 0.9981053670247396
     },
     {
      "to": "亮度-2",
      "independent_bytes": 189882,
      "naive_residual_bytes": 8936,
-     "aligned_residual_bytes": 262710,
+     "aligned_residual_bytes": 9648,
      "mv_bytes": 2048,
-     "aligned_frame_total": 264758,
-     "zero_fraction": 0.04697291056315104,
-     "mean_abs_signed_residual": 2.6485773722330728
+     "aligned_frame_total": 11696,
+     "zero_fraction": 1.0172526041666666e-05,
+     "mean_abs_signed_residual": 2.7646102905273438
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 297680,
      "naive_residual_bytes": 256247,
-     "aligned_residual_bytes": 321280,
+     "aligned_residual_bytes": 256496,
      "mv_bytes": 2048,
-     "aligned_frame_total": 323328,
-     "zero_fraction": 0.14511871337890625,
-     "mean_abs_signed_residual": 1.8180821736653645
+     "aligned_frame_total": 258544,
+     "zero_fraction": 0.1291351318359375,
+     "mean_abs_signed_residual": 1.8096211751302083
     }
    ],
    "verify": null,
-   "encode_seconds": 257.33
+   "encode_seconds": 250.16
   },
   {
    "image": "gravel",
@@ -839,7 +839,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 240.15
+   "encode_seconds": 231.79
   },
   {
    "image": "rocket",
@@ -855,85 +855,85 @@
    ],
    "independent_bytes": 1315909,
    "naive_delta_bytes": 2001016,
-   "aligned_delta_bytes": 781096,
-   "ratio_independent_over_aligned": 1.684695607198091,
-   "aligned_pct_of_independent": 59.35790392800718,
+   "aligned_delta_bytes": 390180,
+   "ratio_independent_over_aligned": 3.3725690706853246,
+   "aligned_pct_of_independent": 29.65098650438594,
    "mv_bytes": 9856,
-   "mv_share_pct": 1.2618167293136824,
+   "mv_share_pct": 2.5260136347326876,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 155687,
      "naive_residual_bytes": 336948,
-     "aligned_residual_bytes": 982,
+     "aligned_residual_bytes": 3620,
      "mv_bytes": 1408,
-     "aligned_frame_total": 2390,
-     "zero_fraction": 0.9980563931530214,
-     "mean_abs_signed_residual": 0.06530024061890838
+     "aligned_frame_total": 5028,
+     "zero_fraction": 0.9946603161549707,
+     "mean_abs_signed_residual": 0.07014117324561403
     },
     {
      "to": "水平右移1",
      "independent_bytes": 155770,
      "naive_residual_bytes": 348164,
-     "aligned_residual_bytes": 1964,
+     "aligned_residual_bytes": 6034,
      "mv_bytes": 1408,
-     "aligned_frame_total": 3372,
-     "zero_fraction": 0.9969465765107213,
-     "mean_abs_signed_residual": 0.07284242507309942
+     "aligned_frame_total": 7442,
+     "zero_fraction": 0.9898631670321637,
+     "mean_abs_signed_residual": 0.08170572916666667
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 155921,
      "naive_residual_bytes": 346126,
-     "aligned_residual_bytes": 6196,
+     "aligned_residual_bytes": 9270,
      "mv_bytes": 1408,
-     "aligned_frame_total": 7604,
-     "zero_fraction": 0.9890979075292398,
-     "mean_abs_signed_residual": 0.22495583576998052
+     "aligned_frame_total": 10678,
+     "zero_fraction": 0.9831281219541911,
+     "mean_abs_signed_residual": 0.33376165021929827
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 156103,
      "naive_residual_bytes": 368106,
-     "aligned_residual_bytes": 8952,
+     "aligned_residual_bytes": 17502,
      "mv_bytes": 1408,
-     "aligned_frame_total": 10360,
-     "zero_fraction": 0.9831071820175439,
-     "mean_abs_signed_residual": 0.2853980110867446
+     "aligned_frame_total": 18910,
+     "zero_fraction": 0.9634255451998051,
+     "mean_abs_signed_residual": 0.48163567556042886
     },
     {
      "to": "亮度+1",
      "independent_bytes": 155461,
      "naive_residual_bytes": 267471,
-     "aligned_residual_bytes": 142696,
+     "aligned_residual_bytes": 9684,
      "mv_bytes": 1408,
-     "aligned_frame_total": 144104,
-     "zero_fraction": 0.24239309210526316,
-     "mean_abs_signed_residual": 0.8871756213450293
+     "aligned_frame_total": 11092,
+     "zero_fraction": 0.009186921296296295,
+     "mean_abs_signed_residual": 1.0302696302387915
     },
     {
      "to": "亮度-2",
      "independent_bytes": 155455,
      "naive_residual_bytes": 340,
-     "aligned_residual_bytes": 133986,
+     "aligned_residual_bytes": 340,
      "mv_bytes": 1408,
-     "aligned_frame_total": 135394,
-     "zero_fraction": 0.0460469206871345,
-     "mean_abs_signed_residual": 2.4322421722709553
+     "aligned_frame_total": 1748,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.999769660696881
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 226050,
      "naive_residual_bytes": 178399,
-     "aligned_residual_bytes": 321002,
+     "aligned_residual_bytes": 178412,
      "mv_bytes": 1408,
-     "aligned_frame_total": 322410,
-     "zero_fraction": 0.15177456444931775,
-     "mean_abs_signed_residual": 1.6842771533869396
+     "aligned_frame_total": 179820,
+     "zero_fraction": 0.06098851730019493,
+     "mean_abs_signed_residual": 2.0117625335038984
     }
    ],
    "verify": null,
-   "encode_seconds": 219.8
+   "encode_seconds": 207.57
   },
   {
    "image": "chelsea",
@@ -949,85 +949,85 @@
    ],
    "independent_bytes": 1262437,
    "naive_delta_bytes": 1667141,
-   "aligned_delta_bytes": 537190,
-   "ratio_independent_over_aligned": 2.350075392319291,
-   "aligned_pct_of_independent": 42.551826348562344,
+   "aligned_delta_bytes": 339723,
+   "ratio_independent_over_aligned": 3.716077510206845,
+   "aligned_pct_of_independent": 26.910095315647435,
    "mv_bytes": 7714,
-   "mv_share_pct": 1.4359909901524601,
+   "mv_share_pct": 2.2706734604368854,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 154008,
      "naive_residual_bytes": 268256,
-     "aligned_residual_bytes": 2055,
+     "aligned_residual_bytes": 1951,
      "mv_bytes": 1102,
-     "aligned_frame_total": 3157,
-     "zero_fraction": 0.9939246119733924,
-     "mean_abs_signed_residual": 0.1754791820645479
+     "aligned_frame_total": 3053,
+     "zero_fraction": 0.9951071692535107,
+     "mean_abs_signed_residual": 0.17106183789110618
     },
     {
      "to": "水平右移1",
      "independent_bytes": 153887,
      "naive_residual_bytes": 283512,
-     "aligned_residual_bytes": 3466,
+     "aligned_residual_bytes": 7965,
      "mv_bytes": 1102,
-     "aligned_frame_total": 4568,
-     "zero_fraction": 0.9904853412170486,
-     "mean_abs_signed_residual": 0.18411185020941118
+     "aligned_frame_total": 9067,
+     "zero_fraction": 0.9733185513673318,
+     "mean_abs_signed_residual": 0.3758782951465878
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 153858,
      "naive_residual_bytes": 294411,
-     "aligned_residual_bytes": 1813,
+     "aligned_residual_bytes": 9826,
      "mv_bytes": 1102,
-     "aligned_frame_total": 2915,
-     "zero_fraction": 0.9954446908105444,
-     "mean_abs_signed_residual": 0.1323330869672333
+     "aligned_frame_total": 10928,
+     "zero_fraction": 0.970359694506036,
+     "mean_abs_signed_residual": 0.21568612958856861
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 153867,
      "naive_residual_bytes": 272944,
-     "aligned_residual_bytes": 10412,
+     "aligned_residual_bytes": 13782,
      "mv_bytes": 1102,
-     "aligned_frame_total": 11514,
-     "zero_fraction": 0.969169746242917,
-     "mean_abs_signed_residual": 0.2233949248583395
+     "aligned_frame_total": 14884,
+     "zero_fraction": 0.9542079329884208,
+     "mean_abs_signed_residual": 0.30021433850702145
     },
     {
      "to": "亮度+1",
      "independent_bytes": 153677,
      "naive_residual_bytes": 256393,
-     "aligned_residual_bytes": 42317,
+     "aligned_residual_bytes": 6849,
      "mv_bytes": 1102,
-     "aligned_frame_total": 43419,
-     "zero_fraction": 0.051860064055186006,
-     "mean_abs_signed_residual": 1.0064646464646465
+     "aligned_frame_total": 7951,
+     "zero_fraction": 0.008373983739837398,
+     "mean_abs_signed_residual": 1.0050258684405027
     },
     {
      "to": "亮度-2",
      "independent_bytes": 153679,
      "naive_residual_bytes": 239,
-     "aligned_residual_bytes": 113114,
+     "aligned_residual_bytes": 239,
      "mv_bytes": 1102,
-     "aligned_frame_total": 114216,
-     "zero_fraction": 0.06322985957132299,
-     "mean_abs_signed_residual": 2.6659423503325943
+     "aligned_frame_total": 1341,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.999660014781966
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 185784,
      "naive_residual_bytes": 137709,
-     "aligned_residual_bytes": 202622,
+     "aligned_residual_bytes": 137720,
      "mv_bytes": 1102,
-     "aligned_frame_total": 203724,
-     "zero_fraction": 0.09415865976841586,
-     "mean_abs_signed_residual": 1.941869918699187
+     "aligned_frame_total": 138822,
+     "zero_fraction": 0.06045577728504558,
+     "mean_abs_signed_residual": 2.0140847499384087
     }
    ],
    "verify": null,
-   "encode_seconds": 172.48
+   "encode_seconds": 166.8
   },
   {
    "image": "camera",
@@ -1042,11 +1042,11 @@
    ],
    "independent_bytes": 1001471,
    "naive_delta_bytes": 1181063,
-   "aligned_delta_bytes": 294843,
-   "ratio_independent_over_aligned": 3.396624644302222,
-   "aligned_pct_of_independent": 29.44099230032622,
+   "aligned_delta_bytes": 230237,
+   "ratio_independent_over_aligned": 4.349739616134679,
+   "aligned_pct_of_independent": 22.989881883749007,
    "mv_bytes": 14336,
-   "mv_share_pct": 4.862248722201308,
+   "mv_share_pct": 6.226627344866377,
    "frames": [
     {
      "to": "水平左移1",
@@ -1062,61 +1062,61 @@
      "to": "水平右移1",
      "independent_bytes": 123475,
      "naive_residual_bytes": 200204,
-     "aligned_residual_bytes": 1036,
+     "aligned_residual_bytes": 3721,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3084,
-     "zero_fraction": 0.9967842102050781,
-     "mean_abs_signed_residual": 0.12939071655273438
+     "aligned_frame_total": 5769,
+     "zero_fraction": 0.985992431640625,
+     "mean_abs_signed_residual": 0.14875411987304688
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 123492,
      "naive_residual_bytes": 196127,
-     "aligned_residual_bytes": 1201,
+     "aligned_residual_bytes": 2428,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3249,
-     "zero_fraction": 0.9965782165527344,
-     "mean_abs_signed_residual": 0.12279510498046875
+     "aligned_frame_total": 4476,
+     "zero_fraction": 0.9923744201660156,
+     "mean_abs_signed_residual": 0.13836288452148438
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 123543,
      "naive_residual_bytes": 204952,
-     "aligned_residual_bytes": 1035,
+     "aligned_residual_bytes": 5621,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3083,
-     "zero_fraction": 0.9971275329589844,
-     "mean_abs_signed_residual": 0.11179351806640625
+     "aligned_frame_total": 7669,
+     "zero_fraction": 0.9822463989257812,
+     "mean_abs_signed_residual": 0.12916183471679688
     },
     {
      "to": "亮度+1",
      "independent_bytes": 123306,
      "naive_residual_bytes": 173502,
-     "aligned_residual_bytes": 23524,
+     "aligned_residual_bytes": 1326,
      "mv_bytes": 2048,
-     "aligned_frame_total": 25572,
-     "zero_fraction": 0.100616455078125,
-     "mean_abs_signed_residual": 0.9525642395019531
+     "aligned_frame_total": 3374,
+     "zero_fraction": 0.001987457275390625,
+     "mean_abs_signed_residual": 1.0230789184570312
     },
     {
      "to": "亮度-2",
      "independent_bytes": 123312,
      "naive_residual_bytes": 371,
-     "aligned_residual_bytes": 40931,
+     "aligned_residual_bytes": 371,
      "mv_bytes": 2048,
-     "aligned_frame_total": 42979,
-     "zero_fraction": 0.01860809326171875,
-     "mean_abs_signed_residual": 2.7783126831054688
+     "aligned_frame_total": 2419,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.9989547729492188
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 137551,
      "naive_residual_bytes": 78613,
-     "aligned_residual_bytes": 88959,
+     "aligned_residual_bytes": 78613,
      "mv_bytes": 2048,
-     "aligned_frame_total": 91007,
-     "zero_fraction": 0.09862136840820312,
-     "mean_abs_signed_residual": 1.8875007629394531
+     "aligned_frame_total": 80661,
+     "zero_fraction": 0.060672760009765625,
+     "mean_abs_signed_residual": 2.0100135803222656
     }
    ],
    "verify": {
@@ -1133,7 +1133,7 @@
     ],
     "passed": true
    },
-   "encode_seconds": 186.76
+   "encode_seconds": 189.29
   },
   {
    "image": "brick",
@@ -1148,85 +1148,85 @@
    ],
    "independent_bytes": 721360,
    "naive_delta_bytes": 929513,
-   "aligned_delta_bytes": 248692,
-   "ratio_independent_over_aligned": 2.900616023032506,
-   "aligned_pct_of_independent": 34.47543528889875,
+   "aligned_delta_bytes": 192395,
+   "ratio_independent_over_aligned": 3.7493697861171027,
+   "aligned_pct_of_independent": 26.671148940889434,
    "mv_bytes": 14336,
-   "mv_share_pct": 5.764560178855773,
+   "mv_share_pct": 7.451337092959796,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 87573,
      "naive_residual_bytes": 154386,
-     "aligned_residual_bytes": 508,
+     "aligned_residual_bytes": 1341,
      "mv_bytes": 2048,
-     "aligned_frame_total": 2556,
-     "zero_fraction": 0.9981040954589844,
-     "mean_abs_signed_residual": 0.042255401611328125
+     "aligned_frame_total": 3389,
+     "zero_fraction": 0.9958686828613281,
+     "mean_abs_signed_residual": 0.045993804931640625
     },
     {
      "to": "水平右移1",
      "independent_bytes": 87503,
      "naive_residual_bytes": 159286,
-     "aligned_residual_bytes": 989,
+     "aligned_residual_bytes": 1858,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3037,
-     "zero_fraction": 0.9968070983886719,
-     "mean_abs_signed_residual": 0.050907135009765625
+     "aligned_frame_total": 3906,
+     "zero_fraction": 0.9940185546875,
+     "mean_abs_signed_residual": 0.055324554443359375
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 87607,
      "naive_residual_bytes": 159746,
-     "aligned_residual_bytes": 1083,
+     "aligned_residual_bytes": 2008,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3131,
-     "zero_fraction": 0.9966659545898438,
-     "mean_abs_signed_residual": 0.06209564208984375
+     "aligned_frame_total": 4056,
+     "zero_fraction": 0.9935760498046875,
+     "mean_abs_signed_residual": 0.06632614135742188
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 87600,
      "naive_residual_bytes": 169076,
-     "aligned_residual_bytes": 1030,
+     "aligned_residual_bytes": 1242,
      "mv_bytes": 2048,
-     "aligned_frame_total": 3078,
-     "zero_fraction": 0.9966049194335938,
-     "mean_abs_signed_residual": 0.057941436767578125
+     "aligned_frame_total": 3290,
+     "zero_fraction": 0.9960594177246094,
+     "mean_abs_signed_residual": 0.0586395263671875
     },
     {
      "to": "亮度+1",
      "independent_bytes": 87435,
      "naive_residual_bytes": 120654,
-     "aligned_residual_bytes": 13104,
+     "aligned_residual_bytes": 5245,
      "mv_bytes": 2048,
-     "aligned_frame_total": 15152,
-     "zero_fraction": 0.03974151611328125,
-     "mean_abs_signed_residual": 0.9894371032714844
+     "aligned_frame_total": 7293,
+     "zero_fraction": 0.014850616455078125,
+     "mean_abs_signed_residual": 0.9986648559570312
     },
     {
      "to": "亮度-2",
      "independent_bytes": 87435,
      "naive_residual_bytes": 34,
-     "aligned_residual_bytes": 40770,
+     "aligned_residual_bytes": 34,
      "mv_bytes": 2048,
-     "aligned_frame_total": 42818,
-     "zero_fraction": 0.018878936767578125,
-     "mean_abs_signed_residual": 2.867908477783203
+     "aligned_frame_total": 2082,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 3.0
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 108772,
      "naive_residual_bytes": 78896,
-     "aligned_residual_bytes": 89437,
+     "aligned_residual_bytes": 78896,
      "mv_bytes": 2048,
-     "aligned_frame_total": 91485,
-     "zero_fraction": 0.08702850341796875,
-     "mean_abs_signed_residual": 1.9614982604980469
+     "aligned_frame_total": 80944,
+     "zero_fraction": 0.061031341552734375,
+     "mean_abs_signed_residual": 2.014312744140625
     }
    ],
    "verify": null,
-   "encode_seconds": 178.03
+   "encode_seconds": 178.5
   },
   {
    "image": "colorwheel",
@@ -1242,85 +1242,85 @@
    ],
    "independent_bytes": 649464,
    "naive_delta_bytes": 870307,
-   "aligned_delta_bytes": 623675,
-   "ratio_independent_over_aligned": 1.0413500621317193,
-   "aligned_pct_of_independent": 96.02918714509195,
+   "aligned_delta_bytes": 387370,
+   "ratio_independent_over_aligned": 1.6765986008209206,
+   "aligned_pct_of_independent": 59.644568444132396,
    "mv_bytes": 8064,
-   "mv_share_pct": 1.2929811199743455,
+   "mv_share_pct": 2.0817306451196527,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 74294,
      "naive_residual_bytes": 155213,
-     "aligned_residual_bytes": 452,
+     "aligned_residual_bytes": 423,
      "mv_bytes": 1152,
-     "aligned_frame_total": 1604,
-     "zero_fraction": 0.9994099220514315,
-     "mean_abs_signed_residual": 0.004499647895874311
+     "aligned_frame_total": 1575,
+     "zero_fraction": 0.9993516427478691,
+     "mean_abs_signed_residual": 0.004759476457589665
     },
     {
      "to": "水平右移1",
      "independent_bytes": 74305,
      "naive_residual_bytes": 122867,
-     "aligned_residual_bytes": 586,
+     "aligned_residual_bytes": 1209,
      "mv_bytes": 1152,
-     "aligned_frame_total": 1738,
-     "zero_fraction": 0.9987081421043685,
-     "mean_abs_signed_residual": 0.01072096355115223
+     "aligned_frame_total": 2361,
+     "zero_fraction": 0.9967242174789345,
+     "mean_abs_signed_residual": 0.027313566936208445
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 74278,
      "naive_residual_bytes": 134779,
-     "aligned_residual_bytes": 751,
+     "aligned_residual_bytes": 711,
      "mv_bytes": 1152,
-     "aligned_frame_total": 1903,
-     "zero_fraction": 0.9987809912338215,
-     "mean_abs_signed_residual": 0.009997328865253393
+     "aligned_frame_total": 1863,
+     "zero_fraction": 0.9985770136713533,
+     "mean_abs_signed_residual": 0.012627182438503193
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 74287,
      "naive_residual_bytes": 124881,
-     "aligned_residual_bytes": 470,
+     "aligned_residual_bytes": 997,
      "mv_bytes": 1152,
-     "aligned_frame_total": 1622,
-     "zero_fraction": 0.9989339744056726,
-     "mean_abs_signed_residual": 0.013513513513513514
+     "aligned_frame_total": 2149,
+     "zero_fraction": 0.9972924406886671,
+     "mean_abs_signed_residual": 0.02646851703455477
     },
     {
      "to": "亮度+1",
      "independent_bytes": 73472,
      "naive_residual_bytes": 133504,
-     "aligned_residual_bytes": 149141,
+     "aligned_residual_bytes": 100338,
      "mv_bytes": 1152,
-     "aligned_frame_total": 150293,
-     "zero_fraction": 0.17826910468419901,
-     "mean_abs_signed_residual": 1.3297734392074014
+     "aligned_frame_total": 101490,
+     "zero_fraction": 0.14210436851946287,
+     "mean_abs_signed_residual": 1.034603336490129
     },
     {
      "to": "亮度-2",
      "independent_bytes": 73640,
      "naive_residual_bytes": 5049,
-     "aligned_residual_bytes": 132158,
+     "aligned_residual_bytes": 57527,
      "mv_bytes": 1152,
-     "aligned_frame_total": 133310,
-     "zero_fraction": 0.09665865326242684,
-     "mean_abs_signed_residual": 1.7074573225516623
+     "aligned_frame_total": 58679,
+     "zero_fraction": 0.026179548821058257,
+     "mean_abs_signed_residual": 1.976989388310143
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 130893,
      "naive_residual_bytes": 119719,
-     "aligned_residual_bytes": 257758,
+     "aligned_residual_bytes": 143806,
      "mv_bytes": 1152,
-     "aligned_frame_total": 258910,
-     "zero_fraction": 0.3824215050630145,
-     "mean_abs_signed_residual": 1.306772540734805
+     "aligned_frame_total": 144958,
+     "zero_fraction": 0.32009907481605593,
+     "mean_abs_signed_residual": 1.3547971151744738
     }
    ],
    "verify": null,
-   "encode_seconds": 161.34
+   "encode_seconds": 154.72
   },
   {
    "image": "grad_noise",
@@ -1335,51 +1335,51 @@
    ],
    "independent_bytes": 564255,
    "naive_delta_bytes": 713227,
-   "aligned_delta_bytes": 131238,
-   "ratio_independent_over_aligned": 4.299478809491154,
-   "aligned_pct_of_independent": 23.258633064837706,
+   "aligned_delta_bytes": 128643,
+   "ratio_independent_over_aligned": 4.386208344021828,
+   "aligned_pct_of_independent": 22.7987346146689,
    "mv_bytes": 8064,
-   "mv_share_pct": 6.144561788506378,
+   "mv_share_pct": 6.268510529138779,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 70476,
      "naive_residual_bytes": 122883,
-     "aligned_residual_bytes": 349,
+     "aligned_residual_bytes": 906,
      "mv_bytes": 1152,
-     "aligned_frame_total": 1501,
-     "zero_fraction": 0.9973958333333334,
-     "mean_abs_signed_residual": 0.2156643337673611
+     "aligned_frame_total": 2058,
+     "zero_fraction": 0.9945136176215278,
+     "mean_abs_signed_residual": 0.2261420355902778
     },
     {
      "to": "水平右移1",
      "independent_bytes": 70501,
      "naive_residual_bytes": 120356,
-     "aligned_residual_bytes": 927,
+     "aligned_residual_bytes": 1747,
      "mv_bytes": 1152,
-     "aligned_frame_total": 2079,
-     "zero_fraction": 0.9950832790798612,
-     "mean_abs_signed_residual": 0.22395155164930555
+     "aligned_frame_total": 2899,
+     "zero_fraction": 0.9894883897569444,
+     "mean_abs_signed_residual": 0.24409993489583334
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 70461,
      "naive_residual_bytes": 115250,
-     "aligned_residual_bytes": 816,
+     "aligned_residual_bytes": 1317,
      "mv_bytes": 1152,
-     "aligned_frame_total": 1968,
-     "zero_fraction": 0.99505615234375,
-     "mean_abs_signed_residual": 0.15247938368055555
+     "aligned_frame_total": 2469,
+     "zero_fraction": 0.9920586480034722,
+     "mean_abs_signed_residual": 0.1631537543402778
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 70571,
      "naive_residual_bytes": 124784,
-     "aligned_residual_bytes": 887,
+     "aligned_residual_bytes": 1402,
      "mv_bytes": 1152,
-     "aligned_frame_total": 2039,
-     "zero_fraction": 0.9950222439236112,
-     "mean_abs_signed_residual": 0.15142822265625
+     "aligned_frame_total": 2554,
+     "zero_fraction": 0.9923095703125,
+     "mean_abs_signed_residual": 0.1605902777777778
     },
     {
      "to": "亮度+1",
@@ -1395,11 +1395,11 @@
      "to": "亮度-2",
      "independent_bytes": 70187,
      "naive_residual_bytes": 34,
-     "aligned_residual_bytes": 5022,
+     "aligned_residual_bytes": 34,
      "mv_bytes": 1152,
-     "aligned_frame_total": 6174,
-     "zero_fraction": 0.005045572916666667,
-     "mean_abs_signed_residual": 2.9973212348090277
+     "aligned_frame_total": 1186,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 3.0
     },
     {
      "to": "轻微噪声(σ=1)",
@@ -1413,7 +1413,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 102.07
+   "encode_seconds": 112.39
   },
   {
    "image": "coins",
@@ -1428,51 +1428,51 @@
    ],
    "independent_bytes": 547260,
    "naive_delta_bytes": 593828,
-   "aligned_delta_bytes": 125389,
-   "ratio_independent_over_aligned": 4.3644976832098505,
-   "aligned_pct_of_independent": 22.91214413624237,
+   "aligned_delta_bytes": 117690,
+   "ratio_independent_over_aligned": 4.650012745347948,
+   "aligned_pct_of_independent": 21.505317399407957,
    "mv_bytes": 6384,
-   "mv_share_pct": 5.091355701058307,
+   "mv_share_pct": 5.424420086668366,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 68192,
      "naive_residual_bytes": 96211,
-     "aligned_residual_bytes": 314,
+     "aligned_residual_bytes": 531,
      "mv_bytes": 912,
-     "aligned_frame_total": 1226,
-     "zero_fraction": 0.9973958333333334,
-     "mean_abs_signed_residual": 0.1152107398239824
+     "aligned_frame_total": 1443,
+     "zero_fraction": 0.9955050192519251,
+     "mean_abs_signed_residual": 0.1240116199119912
     },
     {
      "to": "水平右移1",
      "independent_bytes": 68108,
      "naive_residual_bytes": 100887,
-     "aligned_residual_bytes": 636,
+     "aligned_residual_bytes": 952,
      "mv_bytes": 912,
-     "aligned_frame_total": 1548,
-     "zero_fraction": 0.9951268564356436,
-     "mean_abs_signed_residual": 0.1220348597359736
+     "aligned_frame_total": 1864,
+     "zero_fraction": 0.9920413916391639,
+     "mean_abs_signed_residual": 0.12954654840484048
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 68151,
      "naive_residual_bytes": 99313,
-     "aligned_residual_bytes": 624,
+     "aligned_residual_bytes": 3322,
      "mv_bytes": 912,
-     "aligned_frame_total": 1536,
-     "zero_fraction": 0.9943877200220022,
-     "mean_abs_signed_residual": 0.2639834295929593
+     "aligned_frame_total": 4234,
+     "zero_fraction": 0.9670568619361937,
+     "mean_abs_signed_residual": 0.3637582508250825
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 68171,
      "naive_residual_bytes": 100103,
-     "aligned_residual_bytes": 642,
+     "aligned_residual_bytes": 2848,
      "mv_bytes": 912,
-     "aligned_frame_total": 1554,
-     "zero_fraction": 0.9939236111111112,
-     "mean_abs_signed_residual": 0.2347445682068207
+     "aligned_frame_total": 3760,
+     "zero_fraction": 0.9714830858085809,
+     "mean_abs_signed_residual": 0.2943997524752475
     },
     {
      "to": "亮度+1",
@@ -1488,25 +1488,25 @@
      "to": "亮度-2",
      "independent_bytes": 68063,
      "naive_residual_bytes": 95,
-     "aligned_residual_bytes": 12269,
+     "aligned_residual_bytes": 95,
      "mv_bytes": 912,
-     "aligned_frame_total": 13181,
-     "zero_fraction": 0.02139198294829483,
-     "mean_abs_signed_residual": 2.919614617711771
+     "aligned_frame_total": 1007,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.999991405390539
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 70448,
      "naive_residual_bytes": 35117,
-     "aligned_residual_bytes": 36079,
+     "aligned_residual_bytes": 35117,
      "mv_bytes": 912,
-     "aligned_frame_total": 36991,
-     "zero_fraction": 0.06396967821782178,
-     "mean_abs_signed_residual": 2.00354097909791
+     "aligned_frame_total": 36029,
+     "zero_fraction": 0.059913022552255224,
+     "mean_abs_signed_residual": 2.0105283965896588
     }
    ],
    "verify": null,
-   "encode_seconds": 94.09
+   "encode_seconds": 89.43
   },
   {
    "image": "noise",
@@ -1599,7 +1599,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 56.21
+   "encode_seconds": 58.56
   },
   {
    "image": "moon",
@@ -1614,11 +1614,11 @@
    ],
    "independent_bytes": 352691,
    "naive_delta_bytes": 483510,
-   "aligned_delta_bytes": 167012,
-   "ratio_independent_over_aligned": 2.111770411706943,
-   "aligned_pct_of_independent": 47.35363249983697,
+   "aligned_delta_bytes": 131447,
+   "ratio_independent_over_aligned": 2.6831422550533675,
+   "aligned_pct_of_independent": 37.269734696944354,
    "mv_bytes": 14336,
-   "mv_share_pct": 8.583814336694369,
+   "mv_share_pct": 10.906296834465602,
    "frames": [
     {
      "to": "水平左移1",
@@ -1664,31 +1664,31 @@
      "to": "亮度+1",
      "independent_bytes": 36079,
      "naive_residual_bytes": 53355,
-     "aligned_residual_bytes": 477,
+     "aligned_residual_bytes": 240,
      "mv_bytes": 2048,
-     "aligned_frame_total": 2525,
-     "zero_fraction": 0.001800537109375,
-     "mean_abs_signed_residual": 0.9996261596679688
+     "aligned_frame_total": 2288,
+     "zero_fraction": 0.0001678466796875,
+     "mean_abs_signed_residual": 0.999969482421875
     },
     {
      "to": "亮度-2",
      "independent_bytes": 36072,
      "naive_residual_bytes": 229,
-     "aligned_residual_bytes": 28091,
+     "aligned_residual_bytes": 229,
      "mv_bytes": 2048,
-     "aligned_frame_total": 30139,
-     "zero_fraction": 0.05645751953125,
-     "mean_abs_signed_residual": 2.8017120361328125
+     "aligned_frame_total": 2277,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.9981536865234375
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 99263,
      "naive_residual_bytes": 78918,
-     "aligned_residual_bytes": 86384,
+     "aligned_residual_bytes": 78918,
      "mv_bytes": 2048,
-     "aligned_frame_total": 88432,
-     "zero_fraction": 0.07741165161132812,
-     "mean_abs_signed_residual": 1.9923896789550781
+     "aligned_frame_total": 80966,
+     "zero_fraction": 0.061321258544921875,
+     "mean_abs_signed_residual": 2.0115623474121094
     }
    ],
    "verify": {
@@ -1705,7 +1705,7 @@
     ],
     "passed": true
    },
-   "encode_seconds": 138.32
+   "encode_seconds": 143.18
   },
   {
    "image": "cell",
@@ -1720,41 +1720,41 @@
    ],
    "independent_bytes": 346606,
    "naive_delta_bytes": 407604,
-   "aligned_delta_bytes": 246109,
-   "ratio_independent_over_aligned": 1.4083434575736766,
-   "aligned_pct_of_independent": 71.00540671540597,
+   "aligned_delta_bytes": 137856,
+   "ratio_independent_over_aligned": 2.5142612581244195,
+   "aligned_pct_of_independent": 39.773114141128545,
    "mv_bytes": 12096,
-   "mv_share_pct": 4.914895432511611,
+   "mv_share_pct": 8.774373259052924,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 38966,
      "naive_residual_bytes": 61984,
-     "aligned_residual_bytes": 401,
+     "aligned_residual_bytes": 1736,
      "mv_bytes": 1728,
-     "aligned_frame_total": 2129,
-     "zero_fraction": 0.9977678571428571,
-     "mean_abs_signed_residual": 0.01730825526932084
+     "aligned_frame_total": 3464,
+     "zero_fraction": 0.9867992535128806,
+     "mean_abs_signed_residual": 0.032672533665105384
     },
     {
      "to": "水平右移1",
      "independent_bytes": 38972,
      "naive_residual_bytes": 62876,
-     "aligned_residual_bytes": 1177,
+     "aligned_residual_bytes": 2282,
      "mv_bytes": 1728,
-     "aligned_frame_total": 2905,
-     "zero_fraction": 0.9915196867681498,
-     "mean_abs_signed_residual": 0.028272284836065573
+     "aligned_frame_total": 4010,
+     "zero_fraction": 0.9820376536885246,
+     "mean_abs_signed_residual": 0.04628037177985948
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 38938,
      "naive_residual_bytes": 65232,
-     "aligned_residual_bytes": 576,
+     "aligned_residual_bytes": 754,
      "mv_bytes": 1728,
-     "aligned_frame_total": 2304,
-     "zero_fraction": 0.9965831747658079,
-     "mean_abs_signed_residual": 0.014348836358313818
+     "aligned_frame_total": 2482,
+     "zero_fraction": 0.9950325673302107,
+     "mean_abs_signed_residual": 0.01635227605386417
     },
     {
      "to": "垂直下移1",
@@ -1770,35 +1770,35 @@
      "to": "亮度+1",
      "independent_bytes": 38850,
      "naive_residual_bytes": 46445,
-     "aligned_residual_bytes": 42027,
+     "aligned_residual_bytes": 15396,
      "mv_bytes": 1728,
-     "aligned_frame_total": 43755,
-     "zero_fraction": 0.26765588407494145,
-     "mean_abs_signed_residual": 0.8582863729508197
+     "aligned_frame_total": 17124,
+     "zero_fraction": 0.08699410860655737,
+     "mean_abs_signed_residual": 0.9612256659836066
     },
     {
      "to": "亮度-2",
      "independent_bytes": 38845,
      "naive_residual_bytes": 143,
-     "aligned_residual_bytes": 63304,
+     "aligned_residual_bytes": 143,
      "mv_bytes": 1728,
-     "aligned_frame_total": 65032,
-     "zero_fraction": 0.1393030957259953,
-     "mean_abs_signed_residual": 2.245023419203747
+     "aligned_frame_total": 1871,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.9999496853044496
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 74268,
      "naive_residual_bytes": 66063,
-     "aligned_residual_bytes": 87142,
+     "aligned_residual_bytes": 66063,
      "mv_bytes": 1728,
-     "aligned_frame_total": 88870,
-     "zero_fraction": 0.1652471823770492,
-     "mean_abs_signed_residual": 1.7288358094262295
+     "aligned_frame_total": 67791,
+     "zero_fraction": 0.061484557962529274,
+     "mean_abs_signed_residual": 2.0129628951990632
     }
    ],
    "verify": null,
-   "encode_seconds": 144.6
+   "encode_seconds": 127.98
   },
   {
    "image": "text",
@@ -1813,11 +1813,11 @@
    ],
    "independent_bytes": 323313,
    "naive_delta_bytes": 363094,
-   "aligned_delta_bytes": 73101,
-   "ratio_independent_over_aligned": 4.422825953133336,
-   "aligned_pct_of_independent": 22.609978565662377,
+   "aligned_delta_bytes": 74850,
+   "ratio_independent_over_aligned": 4.319478957915831,
+   "aligned_pct_of_independent": 23.150940419964556,
    "mv_bytes": 4312,
-   "mv_share_pct": 5.898688116441635,
+   "mv_share_pct": 5.7608550434201735,
    "frames": [
     {
      "to": "水平左移1",
@@ -1843,21 +1843,21 @@
      "to": "垂直上移1",
      "independent_bytes": 40117,
      "naive_residual_bytes": 62455,
-     "aligned_residual_bytes": 581,
+     "aligned_residual_bytes": 2453,
      "mv_bytes": 616,
-     "aligned_frame_total": 1197,
-     "zero_fraction": 0.9923172757475083,
-     "mean_abs_signed_residual": 0.14144258720930233
+     "aligned_frame_total": 3069,
+     "zero_fraction": 0.9662842607973422,
+     "mean_abs_signed_residual": 0.23769725913621262
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 40135,
      "naive_residual_bytes": 62400,
-     "aligned_residual_bytes": 2599,
+     "aligned_residual_bytes": 3502,
      "mv_bytes": 616,
-     "aligned_frame_total": 3215,
-     "zero_fraction": 0.9643765573089701,
-     "mean_abs_signed_residual": 0.2682983803986711
+     "aligned_frame_total": 4118,
+     "zero_fraction": 0.9511264534883721,
+     "mean_abs_signed_residual": 0.3404666735880399
     },
     {
      "to": "亮度+1",
@@ -1873,11 +1873,11 @@
      "to": "亮度-2",
      "independent_bytes": 40065,
      "naive_residual_bytes": 34,
-     "aligned_residual_bytes": 1060,
+     "aligned_residual_bytes": 34,
      "mv_bytes": 616,
-     "aligned_frame_total": 1676,
-     "zero_fraction": 0.0019206810631229236,
-     "mean_abs_signed_residual": 2.9985075789036544
+     "aligned_frame_total": 650,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 3.0
     },
     {
      "to": "轻微噪声(σ=1)",
@@ -1891,7 +1891,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 63.69
+   "encode_seconds": 60.51
   },
   {
    "image": "page",
@@ -1906,85 +1906,85 @@
    ],
    "independent_bytes": 309851,
    "naive_delta_bytes": 322501,
-   "aligned_delta_bytes": 74656,
-   "ratio_independent_over_aligned": 4.150383090441491,
-   "aligned_pct_of_independent": 24.09416138724742,
+   "aligned_delta_bytes": 68152,
+   "ratio_independent_over_aligned": 4.546469656062918,
+   "aligned_pct_of_independent": 21.99508796163317,
    "mv_bytes": 4032,
-   "mv_share_pct": 5.400771538791256,
+   "mv_share_pct": 5.916187345932621,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 38097,
      "naive_residual_bytes": 50730,
-     "aligned_residual_bytes": 194,
+     "aligned_residual_bytes": 348,
      "mv_bytes": 576,
-     "aligned_frame_total": 770,
-     "zero_fraction": 0.9973958333333334,
-     "mean_abs_signed_residual": 0.28915794066317624
+     "aligned_frame_total": 924,
+     "zero_fraction": 0.9943553664921466,
+     "mean_abs_signed_residual": 0.2932755235602094
     },
     {
      "to": "水平右移1",
      "independent_bytes": 38059,
      "naive_residual_bytes": 53960,
-     "aligned_residual_bytes": 428,
+     "aligned_residual_bytes": 887,
      "mv_bytes": 576,
-     "aligned_frame_total": 1004,
-     "zero_fraction": 0.9951188917975567,
-     "mean_abs_signed_residual": 0.2985383944153578
+     "aligned_frame_total": 1463,
+     "zero_fraction": 0.9868428228621291,
+     "mean_abs_signed_residual": 0.32768869982547993
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 38078,
      "naive_residual_bytes": 53725,
-     "aligned_residual_bytes": 333,
+     "aligned_residual_bytes": 746,
      "mv_bytes": 576,
-     "aligned_frame_total": 909,
-     "zero_fraction": 0.9946689572425829,
-     "mean_abs_signed_residual": 0.19641688481675393
+     "aligned_frame_total": 1322,
+     "zero_fraction": 0.9878244982547993,
+     "mean_abs_signed_residual": 0.20596095113438045
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 38052,
      "naive_residual_bytes": 53978,
-     "aligned_residual_bytes": 484,
+     "aligned_residual_bytes": 786,
      "mv_bytes": 576,
-     "aligned_frame_total": 1060,
-     "zero_fraction": 0.9925692626527051,
-     "mean_abs_signed_residual": 0.19910285776614312
+     "aligned_frame_total": 1362,
+     "zero_fraction": 0.9872518542757417,
+     "mean_abs_signed_residual": 0.20927410558464224
     },
     {
      "to": "亮度+1",
      "independent_bytes": 38000,
      "naive_residual_bytes": 49703,
-     "aligned_residual_bytes": 1919,
+     "aligned_residual_bytes": 945,
      "mv_bytes": 576,
-     "aligned_frame_total": 2495,
-     "zero_fraction": 0.03932155322862129,
-     "mean_abs_signed_residual": 1.0065035994764397
+     "aligned_frame_total": 1521,
+     "zero_fraction": 0.008017015706806283,
+     "mean_abs_signed_residual": 1.025196335078534
     },
     {
      "to": "亮度-2",
      "independent_bytes": 38002,
      "naive_residual_bytes": 197,
-     "aligned_residual_bytes": 5486,
+     "aligned_residual_bytes": 197,
      "mv_bytes": 576,
-     "aligned_frame_total": 6062,
-     "zero_fraction": 0.018474585514834205,
-     "mean_abs_signed_residual": 2.850976221640489
+     "aligned_frame_total": 773,
+     "zero_fraction": 0.0,
+     "mean_abs_signed_residual": 2.9989092495636998
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 43563,
      "naive_residual_bytes": 22208,
-     "aligned_residual_bytes": 23780,
+     "aligned_residual_bytes": 22211,
      "mv_bytes": 576,
-     "aligned_frame_total": 24356,
-     "zero_fraction": 0.08025196335078534,
-     "mean_abs_signed_residual": 1.9582787958115184
+     "aligned_frame_total": 22787,
+     "zero_fraction": 0.06094568062827225,
+     "mean_abs_signed_residual": 2.0149705497382198
     }
    ],
    "verify": null,
-   "encode_seconds": 55.19
+   "encode_seconds": 50.59
   },
   {
    "image": "ui",
@@ -2000,11 +2000,11 @@
    ],
    "independent_bytes": 165350,
    "naive_delta_bytes": 180306,
-   "aligned_delta_bytes": 186464,
-   "ratio_independent_over_aligned": 0.8867663463188605,
-   "aligned_pct_of_independent": 112.76927729059571,
+   "aligned_delta_bytes": 186338,
+   "ratio_independent_over_aligned": 0.8873659693674935,
+   "aligned_pct_of_independent": 112.69307529482914,
    "mv_bytes": 9660,
-   "mv_share_pct": 5.1806246782220695,
+   "mv_share_pct": 5.184127767819769,
    "frames": [
     {
      "to": "水平左移1",
@@ -2040,11 +2040,11 @@
      "to": "垂直下移1",
      "independent_bytes": 456,
      "naive_residual_bytes": 898,
-     "aligned_residual_bytes": 150,
+     "aligned_residual_bytes": 162,
      "mv_bytes": 1380,
-     "aligned_frame_total": 1530,
-     "zero_fraction": 0.9963310185185185,
-     "mean_abs_signed_residual": 0.16540123456790123
+     "aligned_frame_total": 1542,
+     "zero_fraction": 0.9935532407407407,
+     "mean_abs_signed_residual": 0.29040123456790123
     },
     {
      "to": "亮度+1",
@@ -2060,25 +2060,25 @@
      "to": "亮度-2",
      "independent_bytes": 455,
      "naive_residual_bytes": 36,
-     "aligned_residual_bytes": 130,
+     "aligned_residual_bytes": 36,
      "mv_bytes": 1380,
-     "aligned_frame_total": 1510,
+     "aligned_frame_total": 1416,
      "zero_fraction": 0.0,
-     "mean_abs_signed_residual": 3.0177391975308643
+     "mean_abs_signed_residual": 3.0
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 162164,
      "naive_residual_bytes": 175786,
-     "aligned_residual_bytes": 175830,
+     "aligned_residual_bytes": 175786,
      "mv_bytes": 1380,
-     "aligned_frame_total": 177210,
-     "zero_fraction": 0.06140432098765432,
-     "mean_abs_signed_residual": 2.0162403549382715
+     "aligned_frame_total": 177166,
+     "zero_fraction": 0.06140625,
+     "mean_abs_signed_residual": 2.011716820987654
     }
    ],
    "verify": null,
-   "encode_seconds": 116.44
+   "encode_seconds": 111.15
   },
   {
    "image": "mandelbrot",
@@ -2093,41 +2093,41 @@
    ],
    "independent_bytes": 148001,
    "naive_delta_bytes": 194337,
-   "aligned_delta_bytes": 78794,
-   "ratio_independent_over_aligned": 1.8783282991090693,
-   "aligned_pct_of_independent": 53.23882946736846,
+   "aligned_delta_bytes": 78553,
+   "ratio_independent_over_aligned": 1.8840909958881265,
+   "aligned_pct_of_independent": 53.075992729778854,
    "mv_bytes": 10752,
-   "mv_share_pct": 13.64570906414194,
+   "mv_share_pct": 13.68757399462783,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 11850,
      "naive_residual_bytes": 23768,
-     "aligned_residual_bytes": 145,
+     "aligned_residual_bytes": 175,
      "mv_bytes": 1536,
-     "aligned_frame_total": 1681,
-     "zero_fraction": 0.9988199869791666,
-     "mean_abs_signed_residual": 0.010457356770833334
+     "aligned_frame_total": 1711,
+     "zero_fraction": 0.9984944661458334,
+     "mean_abs_signed_residual": 0.0198974609375
     },
     {
      "to": "水平右移1",
      "independent_bytes": 11841,
      "naive_residual_bytes": 27770,
-     "aligned_residual_bytes": 145,
+     "aligned_residual_bytes": 167,
      "mv_bytes": 1536,
-     "aligned_frame_total": 1681,
-     "zero_fraction": 0.9989827473958334,
-     "mean_abs_signed_residual": 0.0010172526041666667
+     "aligned_frame_total": 1703,
+     "zero_fraction": 0.9989217122395834,
+     "mean_abs_signed_residual": 0.0010782877604166667
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 11818,
      "naive_residual_bytes": 25162,
-     "aligned_residual_bytes": 139,
+     "aligned_residual_bytes": 145,
      "mv_bytes": 1536,
-     "aligned_frame_total": 1675,
-     "zero_fraction": 0.99981689453125,
-     "mean_abs_signed_residual": 0.00531005859375
+     "aligned_frame_total": 1681,
+     "zero_fraction": 0.9998118082682291,
+     "mean_abs_signed_residual": 0.005457560221354167
     },
     {
      "to": "垂直下移1",
@@ -2153,25 +2153,25 @@
      "to": "亮度-2",
      "independent_bytes": 11820,
      "naive_residual_bytes": 1527,
-     "aligned_residual_bytes": 1814,
+     "aligned_residual_bytes": 1527,
      "mv_bytes": 1536,
-     "aligned_frame_total": 3350,
+     "aligned_frame_total": 3063,
      "zero_fraction": 0.0,
-     "mean_abs_signed_residual": 2.4230448404947915
+     "mean_abs_signed_residual": 2.4236043294270835
     },
     {
      "to": "轻微噪声(σ=1)",
      "independent_bytes": 65214,
      "naive_residual_bytes": 52624,
-     "aligned_residual_bytes": 52636,
+     "aligned_residual_bytes": 52624,
      "mv_bytes": 1536,
-     "aligned_frame_total": 54172,
+     "aligned_frame_total": 54160,
      "zero_fraction": 0.17238362630208334,
-     "mean_abs_signed_residual": 1.6391703287760417
+     "mean_abs_signed_residual": 1.6391754150390625
     }
    ],
    "verify": null,
-   "encode_seconds": 69.24
+   "encode_seconds": 76.11
   },
   {
    "image": "sierpinski",
@@ -2264,7 +2264,7 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 83.42
+   "encode_seconds": 95.41
   },
   {
    "image": "checker",
@@ -2279,51 +2279,51 @@
    ],
    "independent_bytes": 12502,
    "naive_delta_bytes": 14223,
-   "aligned_delta_bytes": 13003,
-   "ratio_independent_over_aligned": 0.9614704299007921,
-   "aligned_pct_of_independent": 104.00735882258839,
+   "aligned_delta_bytes": 13030,
+   "ratio_independent_over_aligned": 0.9594781273983116,
+   "aligned_pct_of_independent": 104.2233242681171,
    "mv_bytes": 2366,
-   "mv_share_pct": 18.195800969007152,
+   "mv_share_pct": 18.158096699923256,
    "frames": [
     {
      "to": "水平左移1",
      "independent_bytes": 510,
      "naive_residual_bytes": 757,
-     "aligned_residual_bytes": 179,
+     "aligned_residual_bytes": 150,
      "mv_bytes": 338,
-     "aligned_frame_total": 517,
-     "zero_fraction": 0.986325,
-     "mean_abs_signed_residual": 0.3601
+     "aligned_frame_total": 488,
+     "zero_fraction": 0.990825,
+     "mean_abs_signed_residual": 0.1924
     },
     {
      "to": "水平右移1",
      "independent_bytes": 511,
      "naive_residual_bytes": 934,
-     "aligned_residual_bytes": 95,
+     "aligned_residual_bytes": 133,
      "mv_bytes": 338,
-     "aligned_frame_total": 433,
-     "zero_fraction": 0.995,
-     "mean_abs_signed_residual": 0.04
+     "aligned_frame_total": 471,
+     "zero_fraction": 0.9912,
+     "mean_abs_signed_residual": 0.128
     },
     {
      "to": "垂直上移1",
      "independent_bytes": 474,
      "naive_residual_bytes": 1064,
-     "aligned_residual_bytes": 167,
+     "aligned_residual_bytes": 155,
      "mv_bytes": 338,
-     "aligned_frame_total": 505,
-     "zero_fraction": 0.98685,
-     "mean_abs_signed_residual": 0.28055
+     "aligned_frame_total": 493,
+     "zero_fraction": 0.988725,
+     "mean_abs_signed_residual": 0.2736
     },
     {
      "to": "垂直下移1",
      "independent_bytes": 472,
      "naive_residual_bytes": 778,
-     "aligned_residual_bytes": 93,
+     "aligned_residual_bytes": 123,
      "mv_bytes": 338,
-     "aligned_frame_total": 431,
-     "zero_fraction": 0.995,
-     "mean_abs_signed_residual": 0.04
+     "aligned_frame_total": 461,
+     "zero_fraction": 0.9912,
+     "mean_abs_signed_residual": 0.128
     },
     {
      "to": "亮度+1",
@@ -2357,8 +2357,8 @@
     }
    ],
    "verify": null,
-   "encode_seconds": 12.24
+   "encode_seconds": 12.33
   }
  ],
- "elapsed_seconds": 509.4
+ "elapsed_seconds": 503.6
 }

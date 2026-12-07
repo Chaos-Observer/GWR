@@ -4,5 +4,6 @@
     from gwr import wither, grow     # 即 gwr.v2
 """
 from .v2 import wither, grow, bpp
+from .setcodec import wither_set, grow_set
 
 __version__ = "0.2.0"

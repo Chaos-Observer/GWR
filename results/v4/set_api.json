@@ -1,0 +1,434 @@
+{
+ "experiment": "集合压缩 API（gwr.setcodec）验证",
+ "settings": {
+  "magic": "GWRS",
+  "version": 1,
+  "block_size": 16,
+  "search_range": 4,
+  "metric": "ZSAD on BT.601 luma + MV=(0,0) fallback",
+  "mv_bytes_per_block": 2,
+  "header_bytes_single_frame_set": 19,
+  "sequence_length": 8
+ },
+ "single_frame_sets": {
+  "n_images": 23,
+  "total_wither_bytes": 2786025,
+  "total_set_bytes": 2786462,
+  "total_overhead_bytes": 437,
+  "overhead_pct": 0.01568542995844524,
+  "max_overhead_bytes": 19,
+  "all_roundtrip": true,
+  "images": [
+   {
+    "image": "camera",
+    "cat": "自然-灰度",
+    "shape": [
+     512,
+     512
+    ],
+    "wither_bytes": 123307,
+    "set_bytes": 123326,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.015408695370089376,
+    "roundtrip": true
+   },
+   {
+    "image": "moon",
+    "cat": "自然-灰度",
+    "shape": [
+     512,
+     512
+    ],
+    "wither_bytes": 36079,
+    "set_bytes": 36098,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.05266221347597355,
+    "roundtrip": true
+   },
+   {
+    "image": "astronaut",
+    "cat": "自然-彩色",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "wither_bytes": 341863,
+    "set_bytes": 341882,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.005557781918485993,
+    "roundtrip": true
+   },
+   {
+    "image": "coffee",
+    "cat": "自然-彩色",
+    "shape": [
+     341,
+     512,
+     3
+    ],
+    "wither_bytes": 239423,
+    "set_bytes": 239442,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.007935745521514548,
+    "roundtrip": true
+   },
+   {
+    "image": "chelsea",
+    "cat": "自然-彩色",
+    "shape": [
+     300,
+     451,
+     3
+    ],
+    "wither_bytes": 153677,
+    "set_bytes": 153696,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.012363593771347325,
+    "roundtrip": true
+   },
+   {
+    "image": "rocket",
+    "cat": "自然-彩色",
+    "shape": [
+     342,
+     512,
+     3
+    ],
+    "wither_bytes": 155462,
+    "set_bytes": 155481,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.01222163615546279,
+    "roundtrip": true
+   },
+   {
+    "image": "brick",
+    "cat": "纹理",
+    "shape": [
+     512,
+     512
+    ],
+    "wither_bytes": 87435,
+    "set_bytes": 87454,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.02173042831818961,
+    "roundtrip": true
+   },
+   {
+    "image": "grass",
+    "cat": "纹理",
+    "shape": [
+     512,
+     512
+    ],
+    "wither_bytes": 212394,
+    "set_bytes": 212413,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.008945638765700537,
+    "roundtrip": true
+   },
+   {
+    "image": "gravel",
+    "cat": "纹理",
+    "shape": [
+     512,
+     512
+    ],
+    "wither_bytes": 186343,
+    "set_bytes": 186362,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.010196250999494616,
+    "roundtrip": true
+   },
+   {
+    "image": "page",
+    "cat": "文档",
+    "shape": [
+     191,
+     384
+    ],
+    "wither_bytes": 38000,
+    "set_bytes": 38019,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.04999999999999449,
+    "roundtrip": true
+   },
+   {
+    "image": "text",
+    "cat": "文档",
+    "shape": [
+     172,
+     448
+    ],
+    "wither_bytes": 40066,
+    "set_bytes": 40085,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.047421754105725356,
+    "roundtrip": true
+   },
+   {
+    "image": "coins",
+    "cat": "科学/医学",
+    "shape": [
+     303,
+     384
+    ],
+    "wither_bytes": 68063,
+    "set_bytes": 68082,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.027915313753434923,
+    "roundtrip": true
+   },
+   {
+    "image": "cell",
+    "cat": "科学/医学",
+    "shape": [
+     512,
+     427
+    ],
+    "wither_bytes": 38850,
+    "set_bytes": 38869,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.04890604890603889,
+    "roundtrip": true
+   },
+   {
+    "image": "ihc",
+    "cat": "科学/医学",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "wither_bytes": 298380,
+    "set_bytes": 298399,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.00636771901600941,
+    "roundtrip": true
+   },
+   {
+    "image": "retina",
+    "cat": "科学/医学",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "wither_bytes": 194876,
+    "set_bytes": 194895,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.009749789609814208,
+    "roundtrip": true
+   },
+   {
+    "image": "hubble",
+    "cat": "科学/医学",
+    "shape": [
+     446,
+     512,
+     3
+    ],
+    "wither_bytes": 349000,
+    "set_bytes": 349019,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.005444126074505284,
+    "roundtrip": true
+   },
+   {
+    "image": "ui",
+    "cat": "合成图形",
+    "shape": [
+     360,
+     480,
+     3
+    ],
+    "wither_bytes": 455,
+    "set_bytes": 474,
+    "overhead_bytes": 19,
+    "overhead_pct": 4.175824175824183,
+    "roundtrip": true
+   },
+   {
+    "image": "colorwheel",
+    "cat": "合成图形",
+    "shape": [
+     370,
+     371,
+     3
+    ],
+    "wither_bytes": 74295,
+    "set_bytes": 74314,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.02557372636113886,
+    "roundtrip": true
+   },
+   {
+    "image": "checker",
+    "cat": "合成图形",
+    "shape": [
+     200,
+     200
+    ],
+    "wither_bytes": 447,
+    "set_bytes": 466,
+    "overhead_bytes": 19,
+    "overhead_pct": 4.250559284116329,
+    "roundtrip": true
+   },
+   {
+    "image": "grad_noise",
+    "cat": "合成图形",
+    "shape": [
+     384,
+     384
+    ],
+    "wither_bytes": 70188,
+    "set_bytes": 70207,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.027070154442365713,
+    "roundtrip": true
+   },
+   {
+    "image": "mandelbrot",
+    "cat": "分形",
+    "shape": [
+     384,
+     512
+    ],
+    "wither_bytes": 11820,
+    "set_bytes": 11839,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.16074450084602177,
+    "roundtrip": true
+   },
+   {
+    "image": "sierpinski",
+    "cat": "分形",
+    "shape": [
+     512,
+     512
+    ],
+    "wither_bytes": 37,
+    "set_bytes": 56,
+    "overhead_bytes": 19,
+    "overhead_pct": 51.35135135135136,
+    "roundtrip": true
+   },
+   {
+    "image": "noise",
+    "cat": "随机噪声",
+    "shape": [
+     256,
+     256
+    ],
+    "wither_bytes": 65565,
+    "set_bytes": 65584,
+    "overhead_bytes": 19,
+    "overhead_pct": 0.028978875924656755,
+    "roundtrip": true
+   }
+  ]
+ },
+ "multi_frame_sets": {
+  "n_groups": 3,
+  "n_frames": 8,
+  "total_independent_bytes": 4121162,
+  "total_set_bytes": 1041242,
+  "ratio": 3.957929088530812,
+  "all_roundtrip": true,
+  "groups": [
+   {
+    "image": "camera",
+    "cat": "自然-灰度",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 1001471,
+    "set_bytes": 230284,
+    "ratio": 4.34885185249518,
+    "mv_bytes": 14336,
+    "mv_share_pct": 6.22535651630161,
+    "roundtrip": true
+   },
+   {
+    "image": "moon",
+    "cat": "自然-灰度",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 352691,
+    "set_bytes": 131494,
+    "ratio": 2.6821832174852083,
+    "mv_bytes": 14336,
+    "mv_share_pct": 10.902398588528754,
+    "roundtrip": true
+   },
+   {
+    "image": "astronaut",
+    "cat": "自然-彩色",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "independent_bytes": 2767000,
+    "set_bytes": 679464,
+    "ratio": 4.0723275994018815,
+    "mv_bytes": 14336,
+    "mv_share_pct": 2.109898390496038,
+    "roundtrip": true
+   }
+  ]
+ },
+ "zsad_matching_fix": {
+  "sequence": {
+   "n_images": 23,
+   "n_frames_each": 8,
+   "block_size": 16,
+   "search_range": 4
+  },
+  "before_metric": "SAD on BT.601 luma",
+  "after_metric": "ZSAD + MV=(0,0) fallback by actual residual SAD",
+  "before": {
+   "aligned_delta_bytes": 7973718,
+   "ratio": 2.902431212139682,
+   "geomean_ratio": 2.5958127807134725,
+   "mv_bytes": 238308,
+   "mv_share_of_aligned_pct": 2.98866852326606,
+   "shift_residual_bytes": 131299,
+   "brightness_plus1_residual_bytes": 486323,
+   "brightness_minus2_residual_bytes": 1188700
+  },
+  "after": {
+   "aligned_delta_bytes": 6101739,
+   "ratio": 3.7928806853259376,
+   "geomean_ratio": 3.1253525432012954,
+   "mv_bytes": 238308,
+   "mv_share_of_aligned_pct": 3.9055751155531233,
+   "shift_residual_bytes": 249828,
+   "brightness_plus1_residual_bytes": 168910,
+   "brightness_minus2_residual_bytes": 88080
+  },
+  "small_synthetic_ratios": [
+   {
+    "image": "ui",
+    "before": 0.887,
+    "after": 0.8873659693674935
+   },
+   {
+    "image": "sierpinski",
+    "before": 0.942,
+    "after": 0.941622023020209
+   },
+   {
+    "image": "checker",
+    "before": 0.961,
+    "after": 0.9594781273983116
+   }
+  ],
+  "decode_verification_passed": true
+ },
+ "elapsed_seconds": 295.8
+}

@@ -6,7 +6,8 @@
     独立：Σ len(v3.wither(x_i))
     朴素：len(v3.wither(x_0)) + Σ len(v3.wither((x_i - x_{i-1}) mod 256))
     对齐：len(v3.wither(x_0)) + Σ [ len(v3.wither(r_i)) + MV 字节 ]
-其中 r_i = (x_i - warp(x_{i-1}, MV)) mod 256，块 16×16、搜索 ±4、SAD 最小，
+其中 r_i = (x_i - warp(x_{i-1}, MV)) mod 256，块 16×16、搜索 ±4，
+搜索准则为去均值 SAD（ZSAD），并始终保留 MV=(0,0) 候选（按实际残差 SAD 逐块取小），
 每个块的运动矢量 (dx, dy) 按 2 字节（int8 ×2）如实计入。
 
 解码验证：camera / moon / astronaut 三组，把 MV 序列化成字节再解析回来，
@@ -94,11 +95,32 @@ def _padded_dims(shape):
     return H, W, Hp, Wp
 
 
+def _gather_block_sad(windows, cur_blocks, dyv, dxv, Hp, Wp):
+    """按每块的运动矢量从搜索窗口中取出候选块，返回逐块普通 SAD。"""
+    nby, nbx = cur_blocks.shape[:2]
+    sad = np.empty((nby, nbx), dtype=np.int32)
+    for dy in range(-SEARCH, SEARCH + 1):
+        mrow = dyv == dy
+        if not mrow.any():
+            continue
+        cand_rows = windows[SEARCH + dy:SEARCH + dy + Hp:BLOCK]
+        for dx in range(-SEARCH, SEARCH + 1):
+            mask = mrow & (dxv == dx)
+            if not mask.any():
+                continue
+            cand = cand_rows[:, SEARCH + dx:SEARCH + dx + Wp:BLOCK]
+            d = np.abs(cand[mask].astype(np.int32) - cur_blocks[mask])
+            sad[mask] = d.sum(axis=(1, 2), dtype=np.int32)
+    return sad
+
+
 def block_match(cur, prev):
-    """以 prev 为参考，对 cur 做块匹配。
+    """以 prev 为参考，对 cur 做块匹配（ZSAD + MV=(0,0) 候选）。
 
     返回 mv: (nby, nbx, 2) int16，最后一维为 (dy, dx)，取值 [-SEARCH, SEARCH]。
-    SAD 在全图块网格上向量化计算，不做逐块 Python 循环。
+    搜索准则为去均值 SAD（ZSAD）：每块当前值与候选值各自减块均值后再算绝对差，
+    对亮度直流漂移不敏感；搜索得到 MV 后，再与 MV=(0,0) 按**实际残差**（不减均值）
+    的绝对值和逐块取小，避免亮度漂移帧被配上虚假大位移。全图块网格上向量化。
     """
     H, W, Hp, Wp = _padded_dims(cur.shape)
     cur_l = _luma(cur)
@@ -114,20 +136,30 @@ def block_match(cur, prev):
     windows = np.lib.stride_tricks.sliding_window_view(
         prev_p, (BLOCK, BLOCK))                     # (Hp+2S-B+1, Wp+2S-B+1, B, B)
 
-    best_sad = np.full((nby, nbx), np.iinfo(np.int32).max, dtype=np.int32)
+    cur_z = cur_blocks - cur_blocks.mean(axis=(2, 3), keepdims=True)
+    best_zsad = np.full((nby, nbx), np.inf, dtype=np.float64)
     best_dy = np.zeros((nby, nbx), dtype=np.int16)
     best_dx = np.zeros((nby, nbx), dtype=np.int16)
     for dy in range(-SEARCH, SEARCH + 1):
         for dx in range(-SEARCH, SEARCH + 1):
             cand = windows[SEARCH + dy:SEARCH + dy + Hp:BLOCK,
-                           SEARCH + dx:SEARCH + dx + Wp:BLOCK]
-            sad = np.abs(cand.astype(np.int32) - cur_blocks).sum(
-                axis=(2, 3), dtype=np.int32)
-            better = sad < best_sad
+                           SEARCH + dx:SEARCH + dx + Wp:BLOCK].astype(np.int32)
+            cand_z = cand - cand.mean(axis=(2, 3), keepdims=True)
+            zsad = np.abs(cand_z - cur_z).sum(axis=(2, 3))
+            better = zsad < best_zsad
             if better.any():
-                best_sad[better] = sad[better]
+                best_zsad[better] = zsad[better]
                 best_dy[better] = dy
                 best_dx[better] = dx
+
+    # 始终把 MV=(0,0) 纳入候选：与搜索解按实际残差 SAD 逐块取小。
+    sad_zero = np.abs(
+        windows[SEARCH:SEARCH + Hp:BLOCK, SEARCH:SEARCH + Wp:BLOCK].astype(np.int32)
+        - cur_blocks).sum(axis=(2, 3), dtype=np.int32)
+    sad_search = _gather_block_sad(windows, cur_blocks, best_dy, best_dx, Hp, Wp)
+    use_zero = sad_zero <= sad_search
+    best_dy[use_zero] = 0
+    best_dx[use_zero] = 0
     return np.stack([best_dy, best_dx], axis=-1)
 
 
@@ -333,7 +365,7 @@ def main():
             "variant_names": VARIANT_NAMES,
             "block_size": BLOCK,
             "search_range": SEARCH,
-            "metric": "SAD on BT.601 luma",
+            "metric": "ZSAD on BT.601 luma + MV=(0,0) fallback by actual residual SAD",
             "mv_bytes_per_block": MV_BYTES_PER_BLOCK,
             "workers": workers,
         },

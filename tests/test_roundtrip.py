@@ -158,9 +158,40 @@ def test_spatial_twopass_roundtrip():
             assert len(body) <= C * C2.S.CTX_BYTES + len(body0)
 
 
+def test_set_roundtrip():
+    """集合压缩 API：灰度 3 帧、彩色 3 帧、37×53 非 2 幂 2 帧全部逐像素还原。"""
+    from gwr.setcodec import wither_set, grow_set
+
+    rng = np.random.default_rng(7)
+    y, x = np.mgrid[0:45, 0:61]
+    gray = (128 + 60 * np.sin(x / 9) * np.cos(y / 7)).astype(np.uint8)
+    gray_seq = [
+        gray,
+        np.roll(gray, 1, axis=1),
+        np.clip(gray.astype(np.int16) - 2, 0, 255).astype(np.uint8),
+    ]
+    color = np.stack([gray, gray[::-1], 255 - gray], -1)
+    color_seq = [
+        color,
+        np.roll(color, -1, axis=0),
+        np.clip(color.astype(np.int16) + 3, 0, 255).astype(np.uint8),
+    ]
+    odd_seq = [
+        rng.integers(0, 256, (37, 53), dtype=np.uint8),
+        rng.integers(0, 256, (37, 53), dtype=np.uint8),
+    ]
+    for seq in (gray_seq, color_seq, odd_seq):
+        blob = wither_set(seq)
+        rec = grow_set(blob)
+        assert len(rec) == len(seq)
+        for a, b in zip(rec, seq):
+            assert a.shape == b.shape and (a == b).all(), (a.shape, len(seq))
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
-               test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip):
+               test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip,
+               test_set_roundtrip):
         fn()
         print("ok", fn.__name__)
