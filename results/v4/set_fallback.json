@@ -1,0 +1,525 @@
+{
+ "experiment": "每帧 inter/intra 回退（gwr.setcodec 格式 v2）",
+ "settings": {
+  "magic": "GWRS",
+  "version": 2,
+  "block_size": 16,
+  "search_range": 4,
+  "mv_bytes_per_block": 2,
+  "mode_bytes_per_frame": 1,
+  "frame_len_bytes": 4,
+  "fixed_header": "15 B 集合头 + 每帧 5 B（mode 1 + 长度 4）",
+  "sequence_length": 8,
+  "ratio_content_definition": "Σ独立 / (集合总体积 − 固定头部)，与 8.13 aligned 口径可比",
+  "ratio_incl_header_definition": "Σ独立 / 集合总体积"
+ },
+ "eight_frame_sequences": {
+  "groups": [
+   {
+    "image": "camera",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 1001471,
+    "set_bytes": 230292,
+    "fixed_header_bytes": 55,
+    "content_bytes": 230237,
+    "ratio_content": 4.349739616134679,
+    "ratio_incl_header": 4.348700779879457,
+    "overhead_bytes": -771179,
+    "overhead_pct": -77.00462619486736,
+    "n_intra": 1,
+    "n_inter": 7,
+    "frames": [
+     {
+      "frame": 0,
+      "mode": "intra",
+      "stream_bytes": 123307,
+      "mv_bytes": 0,
+      "total_bytes": 123312
+     },
+     {
+      "frame": 1,
+      "mode": "inter",
+      "stream_bytes": 514,
+      "mv_bytes": 2048,
+      "total_bytes": 2567
+     },
+     {
+      "frame": 2,
+      "mode": "inter",
+      "stream_bytes": 3721,
+      "mv_bytes": 2048,
+      "total_bytes": 5774
+     },
+     {
+      "frame": 3,
+      "mode": "inter",
+      "stream_bytes": 2428,
+      "mv_bytes": 2048,
+      "total_bytes": 4481
+     },
+     {
+      "frame": 4,
+      "mode": "inter",
+      "stream_bytes": 5621,
+      "mv_bytes": 2048,
+      "total_bytes": 7674
+     },
+     {
+      "frame": 5,
+      "mode": "inter",
+      "stream_bytes": 1326,
+      "mv_bytes": 2048,
+      "total_bytes": 3379
+     },
+     {
+      "frame": 6,
+      "mode": "inter",
+      "stream_bytes": 371,
+      "mv_bytes": 2048,
+      "total_bytes": 2424
+     },
+     {
+      "frame": 7,
+      "mode": "inter",
+      "stream_bytes": 78613,
+      "mv_bytes": 2048,
+      "total_bytes": 80666
+     }
+    ],
+    "bound_independent_plus_header": 1001526,
+    "within_bound": true,
+    "roundtrip": true,
+    "encode_seconds": 67.2,
+    "cat": "自然-灰度"
+   },
+   {
+    "image": "moon",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 352691,
+    "set_bytes": 131502,
+    "fixed_header_bytes": 55,
+    "content_bytes": 131447,
+    "ratio_content": 2.6831422550533675,
+    "ratio_incl_header": 2.6820200453225045,
+    "overhead_bytes": -221189,
+    "overhead_pct": -62.71467091590088,
+    "n_intra": 1,
+    "n_inter": 7,
+    "frames": [
+     {
+      "frame": 0,
+      "mode": "intra",
+      "stream_bytes": 36079,
+      "mv_bytes": 0,
+      "total_bytes": 36084
+     },
+     {
+      "frame": 1,
+      "mode": "inter",
+      "stream_bytes": 406,
+      "mv_bytes": 2048,
+      "total_bytes": 2459
+     },
+     {
+      "frame": 2,
+      "mode": "inter",
+      "stream_bytes": 483,
+      "mv_bytes": 2048,
+      "total_bytes": 2536
+     },
+     {
+      "frame": 3,
+      "mode": "inter",
+      "stream_bytes": 362,
+      "mv_bytes": 2048,
+      "total_bytes": 2415
+     },
+     {
+      "frame": 4,
+      "mode": "inter",
+      "stream_bytes": 394,
+      "mv_bytes": 2048,
+      "total_bytes": 2447
+     },
+     {
+      "frame": 5,
+      "mode": "inter",
+      "stream_bytes": 240,
+      "mv_bytes": 2048,
+      "total_bytes": 2293
+     },
+     {
+      "frame": 6,
+      "mode": "inter",
+      "stream_bytes": 229,
+      "mv_bytes": 2048,
+      "total_bytes": 2282
+     },
+     {
+      "frame": 7,
+      "mode": "inter",
+      "stream_bytes": 78918,
+      "mv_bytes": 2048,
+      "total_bytes": 80971
+     }
+    ],
+    "bound_independent_plus_header": 352746,
+    "within_bound": true,
+    "roundtrip": true,
+    "encode_seconds": 56.9,
+    "cat": "自然-灰度"
+   },
+   {
+    "image": "astronaut",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "independent_bytes": 2767000,
+    "set_bytes": 679472,
+    "fixed_header_bytes": 55,
+    "content_bytes": 679417,
+    "ratio_content": 4.072609310629555,
+    "ratio_incl_header": 4.072279652436009,
+    "overhead_bytes": -2087528,
+    "overhead_pct": -75.44372967112396,
+    "n_intra": 1,
+    "n_inter": 7,
+    "frames": [
+     {
+      "frame": 0,
+      "mode": "intra",
+      "stream_bytes": 341863,
+      "mv_bytes": 0,
+      "total_bytes": 341868
+     },
+     {
+      "frame": 1,
+      "mode": "inter",
+      "stream_bytes": 8754,
+      "mv_bytes": 2048,
+      "total_bytes": 10807
+     },
+     {
+      "frame": 2,
+      "mode": "inter",
+      "stream_bytes": 15496,
+      "mv_bytes": 2048,
+      "total_bytes": 17549
+     },
+     {
+      "frame": 3,
+      "mode": "inter",
+      "stream_bytes": 4981,
+      "mv_bytes": 2048,
+      "total_bytes": 7034
+     },
+     {
+      "frame": 4,
+      "mode": "inter",
+      "stream_bytes": 22075,
+      "mv_bytes": 2048,
+      "total_bytes": 24128
+     },
+     {
+      "frame": 5,
+      "mode": "inter",
+      "stream_bytes": 3870,
+      "mv_bytes": 2048,
+      "total_bytes": 5923
+     },
+     {
+      "frame": 6,
+      "mode": "inter",
+      "stream_bytes": 11912,
+      "mv_bytes": 2048,
+      "total_bytes": 13965
+     },
+     {
+      "frame": 7,
+      "mode": "inter",
+      "stream_bytes": 256130,
+      "mv_bytes": 2048,
+      "total_bytes": 258183
+     }
+    ],
+    "bound_independent_plus_header": 2767055,
+    "within_bound": true,
+    "roundtrip": true,
+    "encode_seconds": 143.4,
+    "cat": "自然-彩色"
+   }
+  ],
+  "n_groups": 3,
+  "total_independent_bytes": 4121162,
+  "total_set_bytes": 1041266,
+  "ratio": 3.95783786275553,
+  "ratio_before_8_13_set_api": 3.957929088530812,
+  "ratio_delta": -9.122577528186682e-05,
+  "ratio_delta_pct": -0.0023048865515629124,
+  "all_roundtrip": true,
+  "all_within_bound": true
+ },
+ "small_synthetic_fallback": {
+  "groups": [
+   {
+    "image": "ui",
+    "shape": [
+     360,
+     480,
+     3
+    ],
+    "independent_bytes": 165350,
+    "set_bytes": 165405,
+    "fixed_header_bytes": 55,
+    "content_bytes": 165350,
+    "ratio_content": 1.0,
+    "ratio_incl_header": 0.9996674828451377,
+    "overhead_bytes": 55,
+    "overhead_pct": 0.03326277592985427,
+    "n_intra": 8,
+    "n_inter": 0,
+    "frames": [
+     {
+      "frame": 0,
+      "mode": "intra",
+      "stream_bytes": 455,
+      "mv_bytes": 0,
+      "total_bytes": 460
+     },
+     {
+      "frame": 1,
+      "mode": "intra",
+      "stream_bytes": 455,
+      "mv_bytes": 0,
+      "total_bytes": 460
+     },
+     {
+      "frame": 2,
+      "mode": "intra",
+      "stream_bytes": 455,
+      "mv_bytes": 0,
+      "total_bytes": 460
+     },
+     {
+      "frame": 3,
+      "mode": "intra",
+      "stream_bytes": 455,
+      "mv_bytes": 0,
+      "total_bytes": 460
+     },
+     {
+      "frame": 4,
+      "mode": "intra",
+      "stream_bytes": 456,
+      "mv_bytes": 0,
+      "total_bytes": 461
+     },
+     {
+      "frame": 5,
+      "mode": "intra",
+      "stream_bytes": 455,
+      "mv_bytes": 0,
+      "total_bytes": 460
+     },
+     {
+      "frame": 6,
+      "mode": "intra",
+      "stream_bytes": 455,
+      "mv_bytes": 0,
+      "total_bytes": 460
+     },
+     {
+      "frame": 7,
+      "mode": "intra",
+      "stream_bytes": 162164,
+      "mv_bytes": 0,
+      "total_bytes": 162169
+     }
+    ],
+    "bound_independent_plus_header": 165405,
+    "within_bound": true,
+    "roundtrip": true,
+    "encode_seconds": 42.8,
+    "cat": "合成图形",
+    "ratio_before_8_13": 0.8873659693674935,
+    "turned_positive": true
+   },
+   {
+    "image": "sierpinski",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 88762,
+    "set_bytes": 81690,
+    "fixed_header_bytes": 55,
+    "content_bytes": 81635,
+    "ratio_content": 1.0873032400318492,
+    "ratio_incl_header": 1.0865711837434202,
+    "overhead_bytes": -7072,
+    "overhead_pct": -7.967373425564994,
+    "n_intra": 7,
+    "n_inter": 1,
+    "frames": [
+     {
+      "frame": 0,
+      "mode": "intra",
+      "stream_bytes": 37,
+      "mv_bytes": 0,
+      "total_bytes": 42
+     },
+     {
+      "frame": 1,
+      "mode": "intra",
+      "stream_bytes": 165,
+      "mv_bytes": 0,
+      "total_bytes": 170
+     },
+     {
+      "frame": 2,
+      "mode": "intra",
+      "stream_bytes": 155,
+      "mv_bytes": 0,
+      "total_bytes": 160
+     },
+     {
+      "frame": 3,
+      "mode": "intra",
+      "stream_bytes": 162,
+      "mv_bytes": 0,
+      "total_bytes": 167
+     },
+     {
+      "frame": 4,
+      "mode": "intra",
+      "stream_bytes": 156,
+      "mv_bytes": 0,
+      "total_bytes": 161
+     },
+     {
+      "frame": 5,
+      "mode": "intra",
+      "stream_bytes": 37,
+      "mv_bytes": 0,
+      "total_bytes": 42
+     },
+     {
+      "frame": 6,
+      "mode": "intra",
+      "stream_bytes": 37,
+      "mv_bytes": 0,
+      "total_bytes": 42
+     },
+     {
+      "frame": 7,
+      "mode": "inter",
+      "stream_bytes": 78838,
+      "mv_bytes": 2048,
+      "total_bytes": 80891
+     }
+    ],
+    "bound_independent_plus_header": 88817,
+    "within_bound": true,
+    "roundtrip": true,
+    "encode_seconds": 39.8,
+    "cat": "分形",
+    "ratio_before_8_13": 0.941622023020209,
+    "turned_positive": true
+   },
+   {
+    "image": "checker",
+    "shape": [
+     200,
+     200
+    ],
+    "independent_bytes": 12502,
+    "set_bytes": 12484,
+    "fixed_header_bytes": 55,
+    "content_bytes": 12429,
+    "ratio_content": 1.0058733606887118,
+    "ratio_incl_header": 1.0014418455623197,
+    "overhead_bytes": -18,
+    "overhead_pct": -0.14397696368581014,
+    "n_intra": 5,
+    "n_inter": 3,
+    "frames": [
+     {
+      "frame": 0,
+      "mode": "intra",
+      "stream_bytes": 447,
+      "mv_bytes": 0,
+      "total_bytes": 452
+     },
+     {
+      "frame": 1,
+      "mode": "inter",
+      "stream_bytes": 150,
+      "mv_bytes": 338,
+      "total_bytes": 493
+     },
+     {
+      "frame": 2,
+      "mode": "inter",
+      "stream_bytes": 133,
+      "mv_bytes": 338,
+      "total_bytes": 476
+     },
+     {
+      "frame": 3,
+      "mode": "intra",
+      "stream_bytes": 474,
+      "mv_bytes": 0,
+      "total_bytes": 479
+     },
+     {
+      "frame": 4,
+      "mode": "inter",
+      "stream_bytes": 123,
+      "mv_bytes": 338,
+      "total_bytes": 466
+     },
+     {
+      "frame": 5,
+      "mode": "intra",
+      "stream_bytes": 447,
+      "mv_bytes": 0,
+      "total_bytes": 452
+     },
+     {
+      "frame": 6,
+      "mode": "intra",
+      "stream_bytes": 447,
+      "mv_bytes": 0,
+      "total_bytes": 452
+     },
+     {
+      "frame": 7,
+      "mode": "intra",
+      "stream_bytes": 9194,
+      "mv_bytes": 0,
+      "total_bytes": 9199
+     }
+    ],
+    "bound_independent_plus_header": 12557,
+    "within_bound": true,
+    "roundtrip": true,
+    "encode_seconds": 4.7,
+    "cat": "合成图形",
+    "ratio_before_8_13": 0.9594781273983116,
+    "turned_positive": true
+   }
+  ],
+  "all_turned_positive": true,
+  "all_roundtrip": true,
+  "all_within_bound": true
+ },
+ "elapsed_seconds": 356.7
+}

@@ -188,10 +188,33 @@ def test_set_roundtrip():
             assert a.shape == b.shape and (a == b).all(), (a.shape, len(seq))
 
 
+def test_set_mixed_roundtrip():
+    """混合序列（原图 → 平移版 → 完全无关的另一张）往返，且总量不超逐帧独立 + 头部。"""
+    from gwr import v3
+    from gwr.setcodec import wither_set, grow_set
+
+    rng = np.random.default_rng(8)
+    y, x = np.mgrid[0:45, 0:61]
+    base = (128 + 60 * np.sin(x / 9) * np.cos(y / 7)).astype(np.uint8)
+    seq = [
+        base,
+        np.roll(base, 3, axis=1),
+        rng.integers(0, 256, base.shape, dtype=np.uint8),
+    ]
+    blob = wither_set(seq)
+    rec = grow_set(blob)
+    assert len(rec) == len(seq)
+    for a, b in zip(rec, seq):
+        assert a.shape == b.shape and (a == b).all(), a.shape
+    # 每帧取 min(intra, inter) ⇒ 总量 ≤ Σ 独立 + 集合头(15) + 每帧 5 B
+    bound = sum(len(v3.wither(a)) for a in seq) + 15 + 5 * len(seq)
+    assert len(blob) <= bound, (len(blob), bound)
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
                test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip,
-               test_set_roundtrip):
+               test_set_roundtrip, test_set_mixed_roundtrip):
         fn()
         print("ok", fn.__name__)

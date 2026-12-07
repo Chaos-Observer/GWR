@@ -507,6 +507,47 @@ grow_set(blob) -> list[np.ndarray]
 集合 API 以 ~19 B/图的头部代价封装了「首帧 + ZSAD 运动补偿残差」，单帧集合相对单图
 `wither` 无实质膨胀。3 张高规则小合成图仍因 MV/噪声开销负收益，与亮度缺陷无关。
 
+### 8.14 每帧 inter/intra 回退
+
+8.13 的 3 张小合成图负收益来自「MV 开销 > 帧间相关性收益」：对 sierpinski，MV 2,048 B/帧，
+而多数帧独立仅 37–165 B。解决方式不是改块匹配，而是让**每一帧自行决定是否做帧间预测**。
+
+**格式（v2，`gwr/setcodec.py`，不向后兼容）**
+
+```text
+GWRS | version(u1=2) | block(u1) | h(u2) | w(u2) | C(u1) | n(u4)
+frame[i] : mode(u1)
+    mode=1 intra : len(u4) + v3 码流(原图)
+    mode=0 inter : MV 原始字节(nby·nbx·2) + len(u4) + v3 码流(残差)
+```
+
+编码端对每帧同时算两种体积并取小：intra = `len(v3(x_i))`；
+inter = `MV 字节 + len(v3((x_i − warp(x_{i−1}, MV)) mod 256))`，MV 如实计费。
+首帧无参考必为 intra。解码按 1 B 标志分支，intra 帧同时作为下一帧的参考。
+每帧取 min ⇒ `wither_set` 总体积 **≤ Σ 独立 v3 体积 + 固定头部**
+（固定头 = 15 B 集合头 + 每帧 5 B 的 mode 1 + 长度 4）。v2/v3 编码器未改动。
+
+**实测**（`experiments/validate_set_fallback.py`，结果 `results/v4/set_fallback.json`）
+
+3 张小合成图，8 帧序列（口径与 8.13 aligned 一致，比较内容字节即去掉固定头部）：
+
+| 图 | 8.13 对齐比 | **回退后内容比** | 含固定头 | 模式选择 |
+|---|---|---|---|---|
+| ui | 0.887× | **1.000×** | 0.9997× | 8 intra / 0 inter（全帧独立） |
+| sierpinski | 0.942× | **1.087×** | 1.087× | 7 intra / 1 inter（仅 σ=1 噪声帧 inter） |
+| checker | 0.959× | **1.006×** | 1.001× | 5 intra / 3 inter（MV 338 B 的平移帧） |
+
+ui 因每帧 intra 均更小（455 B vs MV 1,380 B + 残差），内容体积恰等于独立之和，
+含 55 B 固定头时为 0.9997×；其余两图均有帧间帧真正选 inter 而严格转正。
+
+3 组 8 帧序列（camera / moon / astronaut）：独立 4,121,162 B → 集合 1,041,266 B，
+**3.9578×**（8.13 为 3.9579×）。每组仅 +8 B 模式标志（3 组 +24 B），
+比值变化 **−0.0023%**，在 0.01% 头部开销内；三组均只首帧 intra、其余 7 帧 inter。
+
+`tests/test_roundtrip.py` 11/11 通过，新增 `test_set_mixed_roundtrip`：原图 → 平移版 →
+完全无关另一张图的混合序列逐像素还原，并断言总体积 ≤ Σ 独立 + 固定头，证明 intra 分支
+在无关帧上被选中且不膨胀。
+
 ## 九、边界（不承诺）
 
 - 任意数据压到公式级不可能（计数论证，T8）。

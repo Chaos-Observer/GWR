@@ -4,16 +4,22 @@
     grow_set(blob) -> list[np.ndarray]
 
 编码：
-    首帧用 v3 无损压缩；后续帧在 BT.601 亮度平面上做 16×16 块匹配
-    （ZSAD 搜索 ±4，并始终保留 MV=(0,0) 候选，按实际残差 SAD 逐块取小），
-    残差 r_i = (x_i − warp(x_{i-1}, MV)) mod 256 再交给 v3 压缩。
-    MV 每块 2 字节（int8 dy, int8 dx）如实计入。
+    每帧同时计算两种候选体积并取小：
+      mode=1（intra）：该帧直接用 v3 独立压缩，不存 MV；
+      mode=0（inter）：在 BT.601 亮度平面上做 16×16 块匹配
+                       （ZSAD 搜索 ±4，并始终保留 MV=(0,0) 候选，按实际残差
+                       SAD 逐块取小），残差 r_i = (x_i − warp(x_{i-1}, MV)) mod 256
+                       再交给 v3 压缩，MV 每块 2 字节（int8 dy, int8 dx）如实计入。
+    首帧无参考，必为 intra。因每帧取 min(inter, intra)，集合总体积绝不大于
+    「全部帧独立压缩之和 + 固定头部」。
 
 码流（全部小端）：
-    b"GWRS" | version(u1) | block(u1) | h(u2) | w(u2) | C(u1) | n(u4)
-    frame[0] : len(u4) + v3 码流
-    frame[i] : MV 原始字节（nby·nbx·2） + len(u4) + v3 码流(残差)
+    b"GWRS" | version(u1=2) | block(u1) | h(u2) | w(u2) | C(u1) | n(u4)
+    frame[i] : mode(u1)
+        mode=1 intra : len(u4) + v3 码流(原图)
+        mode=0 inter : MV 原始字节（nby·nbx·2） + len(u4) + v3 码流(残差)
 其中 nby = ceil(h/block)、nbx = ceil(w/block)，C=1 灰度 / C=3 彩色。
+固定头部 = 15 B 集合头 + 每帧 5 B（mode 1 B + 长度 4 B）。
 """
 import struct
 
@@ -22,11 +28,14 @@ import numpy as np
 from . import v3
 
 MAGIC = b"GWRS"
-VERSION = 1
+VERSION = 2
 BLOCK = 16
 SEARCH = 4
+MODE_INTER = 0
+MODE_INTRA = 1
 SET_HDR = "<4sBBHHBI"          # magic, version, block, h, w, C, n
 FRAME_LEN = "<I"
+MODE = "<B"
 
 
 # ---------------------------------------------------------------- 基础运算
@@ -169,7 +178,11 @@ def _normalize(images):
 
 
 def wither_set(images, delta=0) -> bytes:
-    """把一批同尺寸图像压成一个自描述字节流（无损往返）。"""
+    """把一批同尺寸图像压成一个自描述字节流（无损往返）。
+
+    每帧在 intra（v3 独立）与 inter（块匹配 + 残差）之间按体积取小，
+    保证总体积不大于逐帧独立压缩之和加固定头部。
+    """
     imgs = _normalize(images)
     n = len(imgs)
     h, w = imgs[0].shape[:2]
@@ -178,20 +191,31 @@ def wither_set(images, delta=0) -> bytes:
     nby, nbx = Hp // BLOCK, Wp // BLOCK
 
     parts = [struct.pack(SET_HDR, MAGIC, VERSION, BLOCK, h, w, C, n)]
+
     first = v3.wither(imgs[0], delta)
+    parts.append(struct.pack(MODE, MODE_INTRA))
     parts.append(struct.pack(FRAME_LEN, len(first)))
     parts.append(first)
 
     prev = imgs[0]
     for cur in imgs[1:]:
+        intra = v3.wither(cur, delta)
+
         mv = block_match(cur, prev)
         warped = warp_prediction(prev, mv)
         resid = _diff_u8(cur, warped)
-        stream = v3.wither(resid, delta)
-        parts.append(np.stack([mv[..., 0], mv[..., 1]], axis=-1)
-                     .astype(np.int8).tobytes())
-        parts.append(struct.pack(FRAME_LEN, len(stream)))
-        parts.append(stream)
+        inter = v3.wither(resid, delta)
+        mv_raw = np.stack([mv[..., 0], mv[..., 1]], axis=-1).astype(np.int8).tobytes()
+
+        if len(intra) <= len(mv_raw) + len(inter):
+            parts.append(struct.pack(MODE, MODE_INTRA))
+            parts.append(struct.pack(FRAME_LEN, len(intra)))
+            parts.append(intra)
+        else:
+            parts.append(struct.pack(MODE, MODE_INTER))
+            parts.append(mv_raw)
+            parts.append(struct.pack(FRAME_LEN, len(inter)))
+            parts.append(inter)
         prev = cur
     return b"".join(parts)
 
@@ -210,6 +234,12 @@ def grow_set(blob) -> list:
 
     pos = hs
     flen = struct.calcsize(FRAME_LEN)
+    mlen = struct.calcsize(MODE)
+
+    mode = struct.unpack(MODE, blob[pos:pos + mlen])[0]
+    pos += mlen
+    if mode != MODE_INTRA:
+        raise ValueError("首帧必须为 intra")
     (n0,) = struct.unpack(FRAME_LEN, blob[pos:pos + flen])
     pos += flen
     prev = v3.grow(blob[pos:pos + n0])
@@ -217,14 +247,24 @@ def grow_set(blob) -> list:
     out = [prev]
 
     for _ in range(n - 1):
-        mv = np.frombuffer(blob[pos:pos + mv_bytes], dtype=np.int8).reshape(
-            nby, nbx, 2).astype(np.int16)
-        pos += mv_bytes
-        (m,) = struct.unpack(FRAME_LEN, blob[pos:pos + flen])
-        pos += flen
-        resid = v3.grow(blob[pos:pos + m])
-        pos += m
-        warped = warp_prediction(prev, mv)
-        prev = _add_u8(resid, warped)
+        mode = struct.unpack(MODE, blob[pos:pos + mlen])[0]
+        pos += mlen
+        if mode == MODE_INTRA:
+            (m,) = struct.unpack(FRAME_LEN, blob[pos:pos + flen])
+            pos += flen
+            prev = v3.grow(blob[pos:pos + m])
+            pos += m
+        elif mode == MODE_INTER:
+            mv = np.frombuffer(blob[pos:pos + mv_bytes], dtype=np.int8).reshape(
+                nby, nbx, 2).astype(np.int16)
+            pos += mv_bytes
+            (m,) = struct.unpack(FRAME_LEN, blob[pos:pos + flen])
+            pos += flen
+            resid = v3.grow(blob[pos:pos + m])
+            pos += m
+            warped = warp_prediction(prev, mv)
+            prev = _add_u8(resid, warped)
+        else:
+            raise ValueError(f"未知帧模式: {mode}")
         out.append(prev)
     return out
