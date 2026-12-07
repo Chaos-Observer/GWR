@@ -1,0 +1,1384 @@
+{
+ "experiment": "集合级压缩验证（机制二 帧间残差 / 机制一 共享模型）",
+ "n_images_per_set": 8,
+ "variant_names": [
+  "原图",
+  "水平左移1",
+  "水平右移1",
+  "垂直上移1",
+  "垂直下移1",
+  "亮度+1",
+  "亮度-2",
+  "轻微噪声(σ=1)"
+ ],
+ "mechanism2": {
+  "definition": "独立=Σlen(wither(x_i))；序列=len(wither(x_0))+Σlen(wither((x_i-x_{i-1}) mod 256))",
+  "dataset_size": 23,
+  "total_independent_bytes": 23143168,
+  "total_sequence_bytes": 29642025,
+  "total_ratio": 0.7807552959016801,
+  "total_saving_pct": -28.08110367603951,
+  "geomean_ratio": 0.8271811659113416,
+  "geomean_saving_pct": -20.89250108810883,
+  "best3": [
+   {
+    "image": "noise",
+    "ratio": 1.2657427539292032,
+    "saving_pct": 20.99500495691299
+   },
+   {
+    "image": "grass",
+    "ratio": 1.0606682065470088,
+    "saving_pct": 5.719810037911222
+   },
+   {
+    "image": "gravel",
+    "ratio": 1.014773714365786,
+    "saving_pct": 1.455862933444163
+   }
+  ],
+  "worst3": [
+   {
+    "image": "hubble",
+    "ratio": 0.7157841919570305,
+    "saving_pct": -39.70691323398652
+   },
+   {
+    "image": "rocket",
+    "ratio": 0.6576204288221583,
+    "saving_pct": -52.063402560511406
+   },
+   {
+    "image": "retina",
+    "ratio": 0.5913236859255537,
+    "saving_pct": -69.11211639269558
+   }
+  ],
+  "images": [
+   {
+    "image": "camera",
+    "cat": "自然-灰度",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 1001471,
+    "sequence_bytes": 1181063,
+    "ratio": 0.8479403723594762,
+    "saving_pct": -17.93282082057295,
+    "base_bytes": 123307,
+    "independent_each": [
+     123307,
+     123485,
+     123475,
+     123492,
+     123543,
+     123306,
+     123312,
+     137551
+    ],
+    "diff_each": [
+     203987,
+     200204,
+     196127,
+     204952,
+     173502,
+     371,
+     78613
+    ],
+    "model": {
+     "total": 123307,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 52.938
+   },
+   {
+    "image": "moon",
+    "cat": "自然-灰度",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 352691,
+    "sequence_bytes": 483510,
+    "ratio": 0.729438894748816,
+    "saving_pct": -37.09167514906817,
+    "base_bytes": 36079,
+    "independent_each": [
+     36079,
+     36359,
+     36390,
+     36237,
+     36212,
+     36079,
+     36072,
+     99263
+    ],
+    "diff_each": [
+     52992,
+     53618,
+     155204,
+     53115,
+     53355,
+     229,
+     78918
+    ],
+    "model": {
+     "total": 36079,
+     "preproc_kind": 3,
+     "preproc_payload": 181,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 42.328
+   },
+   {
+    "image": "astronaut",
+    "cat": "自然-彩色",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "independent_bytes": 2767000,
+    "sequence_bytes": 3721348,
+    "ratio": 0.7435477681743282,
+    "saving_pct": -34.49035056017347,
+    "base_bytes": 341863,
+    "independent_each": [
+     341863,
+     342231,
+     342109,
+     342098,
+     342194,
+     341736,
+     338843,
+     375926
+    ],
+    "diff_each": [
+     631403,
+     605783,
+     625203,
+     637025,
+     614730,
+     9851,
+     255490
+    ],
+    "model": {
+     "total": 341863,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 3,
+     "tab_bytes": 204,
+     "header_bytes": 30
+    },
+    "encode_seconds": 109.567
+   },
+   {
+    "image": "coffee",
+    "cat": "自然-彩色",
+    "shape": [
+     341,
+     512,
+     3
+    ],
+    "independent_bytes": 1938789,
+    "sequence_bytes": 2676173,
+    "ratio": 0.7244632540571929,
+    "saving_pct": -38.03322589513351,
+    "base_bytes": 239423,
+    "independent_each": [
+     239423,
+     239682,
+     239511,
+     239751,
+     239740,
+     239399,
+     239091,
+     262192
+    ],
+    "diff_each": [
+     463559,
+     464589,
+     461054,
+     455752,
+     410890,
+     3521,
+     177385
+    ],
+    "model": {
+     "total": 239423,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 3,
+     "tab_bytes": 204,
+     "header_bytes": 30
+    },
+    "encode_seconds": 69.292
+   },
+   {
+    "image": "chelsea",
+    "cat": "自然-彩色",
+    "shape": [
+     300,
+     451,
+     3
+    ],
+    "independent_bytes": 1262437,
+    "sequence_bytes": 1667141,
+    "ratio": 0.7572466875927111,
+    "saving_pct": -32.05736207034489,
+    "base_bytes": 153677,
+    "independent_each": [
+     153677,
+     154008,
+     153887,
+     153858,
+     153867,
+     153677,
+     153679,
+     185784
+    ],
+    "diff_each": [
+     268256,
+     283512,
+     294411,
+     272944,
+     256393,
+     239,
+     137709
+    ],
+    "model": {
+     "total": 153677,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 0,
+     "v2_channels": 3,
+     "tab_bytes": 0,
+     "header_bytes": 30
+    },
+    "encode_seconds": 44.381
+   },
+   {
+    "image": "rocket",
+    "cat": "自然-彩色",
+    "shape": [
+     342,
+     512,
+     3
+    ],
+    "independent_bytes": 1315909,
+    "sequence_bytes": 2001016,
+    "ratio": 0.6576204288221583,
+    "saving_pct": -52.063402560511406,
+    "base_bytes": 155462,
+    "independent_each": [
+     155462,
+     155687,
+     155770,
+     155921,
+     156103,
+     155461,
+     155455,
+     226050
+    ],
+    "diff_each": [
+     336948,
+     348164,
+     346126,
+     368106,
+     267471,
+     340,
+     178399
+    ],
+    "model": {
+     "total": 155462,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 3,
+     "tab_bytes": 204,
+     "header_bytes": 30
+    },
+    "encode_seconds": 62.314
+   },
+   {
+    "image": "brick",
+    "cat": "纹理",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 721360,
+    "sequence_bytes": 929513,
+    "ratio": 0.7760623035933871,
+    "saving_pct": -28.855633802816904,
+    "base_bytes": 87435,
+    "independent_each": [
+     87435,
+     87573,
+     87503,
+     87607,
+     87600,
+     87435,
+     87435,
+     108772
+    ],
+    "diff_each": [
+     154386,
+     159286,
+     159746,
+     169076,
+     120654,
+     34,
+     78896
+    ],
+    "model": {
+     "total": 87435,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 56.524
+   },
+   {
+    "image": "grass",
+    "cat": "纹理",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 1699497,
+    "sequence_bytes": 1602289,
+    "ratio": 1.0606682065470088,
+    "saving_pct": 5.719810037911222,
+    "base_bytes": 212394,
+    "independent_each": [
+     212394,
+     212444,
+     212434,
+     212441,
+     212477,
+     212396,
+     212394,
+     212517
+    ],
+    "diff_each": [
+     262173,
+     262173,
+     262173,
+     262173,
+     262173,
+     171,
+     78859
+    ],
+    "model": {
+     "total": 212394,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 78.43
+   },
+   {
+    "image": "gravel",
+    "cat": "纹理",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 1491830,
+    "sequence_bytes": 1470111,
+    "ratio": 1.014773714365786,
+    "saving_pct": 1.455862933444163,
+    "base_bytes": 186343,
+    "independent_each": [
+     186343,
+     186410,
+     186375,
+     186409,
+     186417,
+     186343,
+     186343,
+     187190
+    ],
+    "diff_each": [
+     239920,
+     247127,
+     240658,
+     243440,
+     233549,
+     160,
+     78914
+    ],
+    "model": {
+     "total": 186343,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 76.27
+   },
+   {
+    "image": "page",
+    "cat": "文档",
+    "shape": [
+     191,
+     384
+    ],
+    "independent_bytes": 309851,
+    "sequence_bytes": 322501,
+    "ratio": 0.9607753154253785,
+    "saving_pct": -4.082607446805087,
+    "base_bytes": 38000,
+    "independent_each": [
+     38000,
+     38097,
+     38059,
+     38078,
+     38052,
+     38000,
+     38002,
+     43563
+    ],
+    "diff_each": [
+     50730,
+     53960,
+     53725,
+     53978,
+     49703,
+     197,
+     22208
+    ],
+    "model": {
+     "total": 38000,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 1,
+     "v2_channels": 1,
+     "tab_bytes": 0,
+     "header_bytes": 30
+    },
+    "encode_seconds": 16.097
+   },
+   {
+    "image": "text",
+    "cat": "文档",
+    "shape": [
+     172,
+     448
+    ],
+    "independent_bytes": 323313,
+    "sequence_bytes": 363094,
+    "ratio": 0.8904388395291577,
+    "saving_pct": -12.304175829614028,
+    "base_bytes": 40066,
+    "independent_each": [
+     40066,
+     40092,
+     40087,
+     40117,
+     40135,
+     40065,
+     40065,
+     42686
+    ],
+    "diff_each": [
+     57448,
+     61161,
+     62455,
+     62400,
+     56211,
+     34,
+     23319
+    ],
+    "model": {
+     "total": 40066,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 19.397
+   },
+   {
+    "image": "coins",
+    "cat": "科学/医学",
+    "shape": [
+     303,
+     384
+    ],
+    "independent_bytes": 547260,
+    "sequence_bytes": 593828,
+    "ratio": 0.9215799861239281,
+    "saving_pct": -8.509300880751368,
+    "base_bytes": 68063,
+    "independent_each": [
+     68063,
+     68192,
+     68108,
+     68151,
+     68171,
+     68064,
+     68063,
+     70448
+    ],
+    "diff_each": [
+     96211,
+     100887,
+     99313,
+     100103,
+     94039,
+     95,
+     35117
+    ],
+    "model": {
+     "total": 68063,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 29.162
+   },
+   {
+    "image": "cell",
+    "cat": "科学/医学",
+    "shape": [
+     512,
+     427
+    ],
+    "independent_bytes": 346606,
+    "sequence_bytes": 407604,
+    "ratio": 0.850349849363598,
+    "saving_pct": -17.598656687997316,
+    "base_bytes": 38850,
+    "independent_each": [
+     38850,
+     38966,
+     38972,
+     38938,
+     38917,
+     38850,
+     38845,
+     74268
+    ],
+    "diff_each": [
+     61984,
+     62876,
+     65232,
+     66011,
+     46445,
+     143,
+     66063
+    ],
+    "model": {
+     "total": 38850,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 38.421
+   },
+   {
+    "image": "ihc",
+    "cat": "科学/医学",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "independent_bytes": 2449500,
+    "sequence_bytes": 3011693,
+    "ratio": 0.8133299111164385,
+    "saving_pct": -22.951337007552564,
+    "base_bytes": 298380,
+    "independent_each": [
+     298380,
+     299160,
+     298814,
+     298877,
+     300070,
+     298386,
+     298390,
+     357423
+    ],
+    "diff_each": [
+     464137,
+     504558,
+     507026,
+     505573,
+     464763,
+     349,
+     266907
+    ],
+    "model": {
+     "total": 298380,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 0,
+     "v2_spatial_mode": null,
+     "v2_channels": 3,
+     "tab_bytes": 0,
+     "header_bytes": 29
+    },
+    "encode_seconds": 93.303
+   },
+   {
+    "image": "retina",
+    "cat": "科学/医学",
+    "shape": [
+     512,
+     512,
+     3
+    ],
+    "independent_bytes": 1656805,
+    "sequence_bytes": 2801858,
+    "ratio": 0.5913236859255537,
+    "saving_pct": -69.11211639269558,
+    "base_bytes": 194876,
+    "independent_each": [
+     194876,
+     194896,
+     194871,
+     194891,
+     194889,
+     194820,
+     189882,
+     297680
+    ],
+    "diff_each": [
+     467082,
+     496936,
+     488409,
+     496679,
+     392693,
+     8936,
+     256247
+    ],
+    "model": {
+     "total": 194876,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 3,
+     "tab_bytes": 204,
+     "header_bytes": 30
+    },
+    "encode_seconds": 90.809
+   },
+   {
+    "image": "hubble",
+    "cat": "科学/医学",
+    "shape": [
+     446,
+     512,
+     3
+    ],
+    "independent_bytes": 2805995,
+    "sequence_bytes": 3920169,
+    "ratio": 0.7157841919570305,
+    "saving_pct": -39.70691323398652,
+    "base_bytes": 349000,
+    "independent_each": [
+     349000,
+     349030,
+     349044,
+     349025,
+     349047,
+     349007,
+     348985,
+     362857
+    ],
+    "diff_each": [
+     665179,
+     677568,
+     672318,
+     677121,
+     646958,
+     180,
+     231845
+    ],
+    "model": {
+     "total": 349000,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 3,
+     "tab_bytes": 204,
+     "header_bytes": 30
+    },
+    "encode_seconds": 102.911
+   },
+   {
+    "image": "ui",
+    "cat": "合成图形",
+    "shape": [
+     360,
+     480,
+     3
+    ],
+    "independent_bytes": 165350,
+    "sequence_bytes": 180306,
+    "ratio": 0.9170521225028563,
+    "saving_pct": -9.045055941941339,
+    "base_bytes": 455,
+    "independent_each": [
+     455,
+     455,
+     455,
+     455,
+     456,
+     455,
+     455,
+     162164
+    ],
+    "diff_each": [
+     607,
+     619,
+     1092,
+     898,
+     813,
+     36,
+     175786
+    ],
+    "model": {
+     "total": 455,
+     "preproc_kind": 2,
+     "preproc_payload": 48,
+     "v2_raw": 2,
+     "v2_spatial_mode": 0,
+     "v2_channels": 1,
+     "tab_bytes": 0,
+     "header_bytes": 30
+    },
+    "encode_seconds": 27.116
+   },
+   {
+    "image": "colorwheel",
+    "cat": "合成图形",
+    "shape": [
+     370,
+     371,
+     3
+    ],
+    "independent_bytes": 649464,
+    "sequence_bytes": 870307,
+    "ratio": 0.7462470139847204,
+    "saving_pct": -34.00388628161068,
+    "base_bytes": 74295,
+    "independent_each": [
+     74295,
+     74294,
+     74305,
+     74278,
+     74287,
+     73472,
+     73640,
+     130893
+    ],
+    "diff_each": [
+     155213,
+     122867,
+     134779,
+     124881,
+     133504,
+     5049,
+     119719
+    ],
+    "model": {
+     "total": 74295,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 3,
+     "tab_bytes": 204,
+     "header_bytes": 30
+    },
+    "encode_seconds": 42.463
+   },
+   {
+    "image": "checker",
+    "cat": "合成图形",
+    "shape": [
+     200,
+     200
+    ],
+    "independent_bytes": 12502,
+    "sequence_bytes": 14223,
+    "ratio": 0.8789988047528651,
+    "saving_pct": -13.765797472404406,
+    "base_bytes": 447,
+    "independent_each": [
+     447,
+     510,
+     511,
+     474,
+     472,
+     447,
+     447,
+     9194
+    ],
+    "diff_each": [
+     757,
+     934,
+     1064,
+     778,
+     759,
+     279,
+     9205
+    ],
+    "model": {
+     "total": 447,
+     "preproc_kind": 2,
+     "preproc_payload": 11,
+     "v2_raw": 2,
+     "v2_spatial_mode": 1,
+     "v2_channels": 1,
+     "tab_bytes": 0,
+     "header_bytes": 30
+    },
+    "encode_seconds": 3.084
+   },
+   {
+    "image": "grad_noise",
+    "cat": "合成图形",
+    "shape": [
+     384,
+     384
+    ],
+    "independent_bytes": 564255,
+    "sequence_bytes": 713227,
+    "ratio": 0.7911296123113679,
+    "saving_pct": -26.40153831157899,
+    "base_bytes": 70188,
+    "independent_each": [
+     70188,
+     70476,
+     70501,
+     70461,
+     70571,
+     70189,
+     70187,
+     71682
+    ],
+    "diff_each": [
+     122883,
+     120356,
+     115250,
+     124784,
+     115195,
+     34,
+     44537
+    ],
+    "model": {
+     "total": 70188,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 0,
+     "v2_spatial_mode": null,
+     "v2_channels": 1,
+     "tab_bytes": 0,
+     "header_bytes": 29
+    },
+    "encode_seconds": 40.883
+   },
+   {
+    "image": "mandelbrot",
+    "cat": "分形",
+    "shape": [
+     384,
+     512
+    ],
+    "independent_bytes": 148001,
+    "sequence_bytes": 194337,
+    "ratio": 0.7615688211714702,
+    "saving_pct": -31.307896568266425,
+    "base_bytes": 11820,
+    "independent_each": [
+     11820,
+     11850,
+     11841,
+     11818,
+     11818,
+     11820,
+     11820,
+     65214
+    ],
+    "diff_each": [
+     23768,
+     27770,
+     25162,
+     27221,
+     24445,
+     1527,
+     52624
+    ],
+    "model": {
+     "total": 11820,
+     "preproc_kind": 3,
+     "preproc_payload": 83,
+     "v2_raw": 2,
+     "v2_spatial_mode": 2,
+     "v2_channels": 1,
+     "tab_bytes": 68,
+     "header_bytes": 30
+    },
+    "encode_seconds": 19.267
+   },
+   {
+    "image": "sierpinski",
+    "cat": "分形",
+    "shape": [
+     512,
+     512
+    ],
+    "independent_bytes": 88762,
+    "sequence_bytes": 102317,
+    "ratio": 0.8675195715277031,
+    "saving_pct": -15.271174601743986,
+    "base_bytes": 37,
+    "independent_each": [
+     37,
+     165,
+     155,
+     162,
+     156,
+     37,
+     37,
+     88013
+    ],
+    "diff_each": [
+     4107,
+     5981,
+     4241,
+     5016,
+     4063,
+     34,
+     78838
+    ],
+    "model": {
+     "total": 37,
+     "preproc_kind": 6,
+     "preproc_payload": 4,
+     "v2_raw": 1,
+     "v2_spatial_mode": null,
+     "v2_channels": 1,
+     "tab_bytes": 0,
+     "header_bytes": 29
+    },
+    "encode_seconds": 26.571
+   },
+   {
+    "image": "noise",
+    "cat": "随机噪声",
+    "shape": [
+     256,
+     256
+    ],
+    "independent_bytes": 524520,
+    "sequence_bytes": 414397,
+    "ratio": 1.2657427539292032,
+    "saving_pct": 20.99500495691299,
+    "base_bytes": 65565,
+    "independent_each": [
+     65565,
+     65565,
+     65565,
+     65565,
+     65565,
+     65565,
+     65565,
+     65565
+    ],
+    "diff_each": [
+     65565,
+     65565,
+     65565,
+     65565,
+     65565,
+     1020,
+     19987
+    ],
+    "model": {
+     "total": 65565,
+     "preproc_kind": 0,
+     "preproc_payload": 0,
+     "v2_raw": 1,
+     "v2_spatial_mode": null,
+     "v2_channels": 1,
+     "tab_bytes": 0,
+     "header_bytes": 29
+    },
+    "encode_seconds": 19.276
+   }
+  ],
+  "by_transition": [
+   {
+    "to": "水平左移1",
+    "diff_bytes": 4849295,
+    "vs_base_ratio": 1.7405784226631131
+   },
+   {
+    "to": "水平右移1",
+    "diff_bytes": 4926494,
+    "vs_base_ratio": 1.7682877935409769
+   },
+   {
+    "to": "垂直上移1",
+    "diff_bytes": 5036333,
+    "vs_base_ratio": 1.8077127807539415
+   },
+   {
+    "to": "垂直下移1",
+    "diff_bytes": 4977591,
+    "vs_base_ratio": 1.7866282606939996
+   },
+   {
+    "to": "亮度+1",
+    "diff_bytes": 4487873,
+    "vs_base_ratio": 1.6108516614172521
+   },
+   {
+    "to": "亮度-2",
+    "diff_bytes": 32829,
+    "vs_base_ratio": 0.011783454922335585
+   },
+   {
+    "to": "轻微噪声(σ=1)",
+    "diff_bytes": 2545585,
+    "vs_base_ratio": 0.9136978311393473
+   }
+  ],
+  "verdict": "负收益：未对齐帧的逐像素残差熵高于原图"
+ },
+ "decode_verification": {
+  "method": "v3.grow 还原 diff_i，再 (diff + x_{i-1}) mod 256 逐像素比对",
+  "groups": [
+   {
+    "image": "camera",
+    "passed": true,
+    "diff_checks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "image": "moon",
+    "passed": true,
+    "diff_checks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "image": "astronaut",
+    "passed": true,
+    "diff_checks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  ],
+  "passed": true
+ },
+ "mechanism1": {
+  "definition": "单图码流中空间路径上下文表字节（C×68 B）÷ 总字节",
+  "total_bytes": 2786025,
+  "tab_bytes": 1836,
+  "tab_share_pct": 0.0659003418849436,
+  "preproc_payload_bytes": 327,
+  "preproc_payload_share_pct": 0.01173715239454061,
+  "header_bytes": 686,
+  "header_share_pct": 0.024622894625855835,
+  "tab_plus_payload_share_pct": 0.07763749427948421,
+  "spatial_mode2_images": [
+   "camera",
+   "moon",
+   "astronaut",
+   "coffee",
+   "rocket",
+   "brick",
+   "grass",
+   "gravel",
+   "text",
+   "coins",
+   "cell",
+   "retina",
+   "hubble",
+   "colorwheel",
+   "mandelbrot"
+  ],
+  "uniform_68_each": {
+   "bytes": 1564,
+   "share_pct": 0.056137328272359364
+  },
+  "verdict": "不成立（占比 < 0.5%）",
+  "per_image": [
+   {
+    "image": "camera",
+    "total": 123307,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.05514690974559434
+   },
+   {
+    "image": "moon",
+    "total": 36079,
+    "tab_bytes": 68,
+    "preproc_kind": 3,
+    "preproc_payload": 181,
+    "spatial_mode": 2,
+    "share_pct": 0.18847529033509797
+   },
+   {
+    "image": "astronaut",
+    "total": 341863,
+    "tab_bytes": 204,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.059673026914290224
+   },
+   {
+    "image": "coffee",
+    "total": 239423,
+    "tab_bytes": 204,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.08520484665215956
+   },
+   {
+    "image": "chelsea",
+    "total": 153677,
+    "tab_bytes": 0,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 0,
+    "share_pct": 0.0
+   },
+   {
+    "image": "rocket",
+    "total": 155462,
+    "tab_bytes": 204,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.131221777669141
+   },
+   {
+    "image": "brick",
+    "total": 87435,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.07777205924400983
+   },
+   {
+    "image": "grass",
+    "total": 212394,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.03201597031931222
+   },
+   {
+    "image": "gravel",
+    "total": 186343,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.03649184568242435
+   },
+   {
+    "image": "page",
+    "total": 38000,
+    "tab_bytes": 0,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 1,
+    "share_pct": 0.0
+   },
+   {
+    "image": "text",
+    "total": 40066,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.1697199620625967
+   },
+   {
+    "image": "coins",
+    "total": 68063,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.09990743869650177
+   },
+   {
+    "image": "cell",
+    "total": 38850,
+    "tab_bytes": 68,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.17503217503217502
+   },
+   {
+    "image": "ihc",
+    "total": 298380,
+    "tab_bytes": 0,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": null,
+    "share_pct": 0.0
+   },
+   {
+    "image": "retina",
+    "total": 194876,
+    "tab_bytes": 204,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.1046819515999918
+   },
+   {
+    "image": "hubble",
+    "total": 349000,
+    "tab_bytes": 204,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.058452722063037255
+   },
+   {
+    "image": "ui",
+    "total": 455,
+    "tab_bytes": 0,
+    "preproc_kind": 2,
+    "preproc_payload": 48,
+    "spatial_mode": 0,
+    "share_pct": 0.0
+   },
+   {
+    "image": "colorwheel",
+    "total": 74295,
+    "tab_bytes": 204,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": 2,
+    "share_pct": 0.27458106198263676
+   },
+   {
+    "image": "checker",
+    "total": 447,
+    "tab_bytes": 0,
+    "preproc_kind": 2,
+    "preproc_payload": 11,
+    "spatial_mode": 1,
+    "share_pct": 0.0
+   },
+   {
+    "image": "grad_noise",
+    "total": 70188,
+    "tab_bytes": 0,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": null,
+    "share_pct": 0.0
+   },
+   {
+    "image": "mandelbrot",
+    "total": 11820,
+    "tab_bytes": 68,
+    "preproc_kind": 3,
+    "preproc_payload": 83,
+    "spatial_mode": 2,
+    "share_pct": 0.5752961082910322
+   },
+   {
+    "image": "sierpinski",
+    "total": 37,
+    "tab_bytes": 0,
+    "preproc_kind": 6,
+    "preproc_payload": 4,
+    "spatial_mode": null,
+    "share_pct": 0.0
+   },
+   {
+    "image": "noise",
+    "total": 65565,
+    "tab_bytes": 0,
+    "preproc_kind": 0,
+    "preproc_payload": 0,
+    "spatial_mode": null,
+    "share_pct": 0.0
+   }
+  ]
+ },
+ "elapsed_seconds": 1171.4
+}
