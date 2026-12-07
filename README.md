@@ -57,6 +57,18 @@ rec = grow(data)
 
 `mode` 参数：`"auto"`（默认，按率失真代价自动选）、`"wavelet"`、`"spatial"`。
 
+### 集合 API（相关序列）
+
+```python
+from gwr.setcodec import wither_set, grow_set
+
+blob = wither_set([img0, img1, img2])   # 一组同尺寸图像 → 单一字节流
+frames = grow_set(blob)                 # 逐像素还原
+```
+
+输入一组同尺寸图像，输出单一字节流；相关序列（医学切片、连拍）收益最大。
+每帧自动在帧间/帧内编码间取小，总量保证不劣于逐张压缩（仅多固定头部）。
+
 ## 复现实验
 
 ```bash
