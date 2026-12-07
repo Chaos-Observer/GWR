@@ -62,44 +62,96 @@ def _code_all(enc, Q, levels, flags, P, st, buf):
 LAMBDA = 2 * np.log(2) / 12          # 高码率近似下 dD/dR，J = MSE + LAMBDA*delta^2*bpp
 
 
-def _spatial(img, bound, bank):
-    """像素域路径编码；返回 (码流, 重建图)。bank 选预测器库或纯 MED。"""
+def _pack_table(tab):
+    """把预测器编号数组按 3 bit/项 打包成固定 CTX_BYTES 字节。"""
+    out = bytearray(S.CTX_BYTES)
+    acc = nb = pos = 0
+    for v in tab:
+        acc |= (int(v) & 7) << nb
+        nb += S.CTX_BITS
+        if nb >= 8:
+            out[pos] = acc & 0xFF
+            pos += 1
+            acc >>= 8
+            nb -= 8
+    if nb:
+        out[pos] = acc & 0xFF
+    return bytes(out)
+
+
+def _unpack_table(b):
+    tab = np.empty(S.CTX_N, np.int64)
+    acc = nb = pos = 0
+    for i in range(S.CTX_N):
+        while nb < S.CTX_BITS:
+            acc |= int(b[pos]) << nb
+            pos += 1
+            nb += 8
+        tab[i] = acc & 7
+        acc >>= S.CTX_BITS
+        nb -= S.CTX_BITS
+    return tab
+
+
+def _spatial(img, bound, mode):
+    """像素域路径编码；返回 (码流, 重建图)。
+    mode=0 纯 MED；mode=1 预测器库 + EMA；mode=2 上下文表（表随流头部下发）。"""
     h, w = img.shape[:2]
     chans = _channels_fwd(img, True)
+    tabs, tab_bytes = [], b""
+    if mode == 2:
+        for ci, ch in enumerate(chans):
+            tab = np.empty(S.CTX_N, np.int64)
+            S.train_table(np.ascontiguousarray(ch), ci, bound, tab)
+            tabs.append(tab)
+            tab_bytes += _pack_table(tab)
+    empty_tab = np.zeros(0, np.int64)
     st, buf = K.new_encoder(img.size * 8 + 4096)
     P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
     recs, empty = [], np.zeros((0, 0), np.int64)
     luma_E = empty
     for ci, ch in enumerate(chans):
         x = np.ascontiguousarray(ch)
+        tab = tabs[ci] if mode == 2 else empty_tab
         rec, E = np.zeros_like(x), np.zeros_like(x)
-        S.code_plane(True, x, rec, E, luma_E if ci else empty, ci, bound, P, st, buf, bank)
+        S.code_plane(True, x, rec, E, luma_E if ci else empty, ci, bound, P, st, buf, mode, tab)
         if ci == 0:
             luma_E = E
         recs.append(rec)
     n = K.finish(st, buf)
     out = np.clip(recs[0] if len(recs) == 1 else T.ycocg_r_inv(recs), 0, 255).astype(np.uint8)
-    return bytes(buf[:n]), out
+    return tab_bytes + bytes(buf[:n]), out
 
 
 def _spatial_best(img, bound):
-    """分别用纯 MED 与预测器库编码，取较小者；首字节为标志（0=MED, 1=库）。"""
-    plain, plain_rec = _spatial(img, bound, False)
-    bank, bank_rec = _spatial(img, bound, True)
-    if len(bank) < len(plain):
-        return b"\x01" + bank, bank_rec
-    return b"\x00" + plain, plain_rec
+    """三种选择器各编一次取最小者；首字节为标志（0=MED, 1=EMA 库, 2=上下文表）。
+    0 号候选与改前完全相同，因此结果绝不回退。"""
+    best, best_rec = None, None
+    for mode in (0, 1, 2):
+        body, rec = _spatial(img, bound, mode)
+        cand = bytes([mode]) + body
+        if best is None or len(cand) < len(best):
+            best, best_rec = cand, rec
+    return best, best_rec
 
 
 def _spatial_dec(body, h, w, C, bound):
-    bank = body[0] == 1
-    st, buf = K.new_decoder(body[1:])
+    mode = body[0]
+    off = 1
+    tabs = []
+    if mode == 2:
+        for _ in range(C):
+            tabs.append(_unpack_table(body[off:off + S.CTX_BYTES]))
+            off += S.CTX_BYTES
+    empty_tab = np.zeros(0, np.int64)
+    st, buf = K.new_decoder(body[off:])
     P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
     recs, empty = [], np.zeros((0, 0), np.int64)
     luma_E = empty
     for ci in range(C):
+        tab = tabs[ci] if mode == 2 else empty_tab
         rec, E = np.zeros((h, w), np.int64), np.zeros((h, w), np.int64)
-        S.code_plane(False, empty, rec, E, luma_E if ci else empty, ci, bound, P, st, buf, bank)
+        S.code_plane(False, empty, rec, E, luma_E if ci else empty, ci, bound, P, st, buf, mode, tab)
         if ci == 0:
             luma_E = E
         recs.append(rec)

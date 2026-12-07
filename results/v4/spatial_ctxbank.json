@@ -1,0 +1,438 @@
+{
+ "lossless": {
+  "geomean_before": 2.005740990321552,
+  "geomean_after": 1.9923452919824318,
+  "spatial_geomean": {
+   "plain": 2.9657137299319762,
+   "ema_best": 2.943636924688625,
+   "ctx_best": 2.855418365930925
+  },
+  "spatial_path_images": [
+   "camera",
+   "moon",
+   "astronaut",
+   "coffee",
+   "chelsea",
+   "rocket",
+   "brick",
+   "grass",
+   "gravel",
+   "page",
+   "text",
+   "coins",
+   "cell",
+   "retina",
+   "hubble",
+   "ui",
+   "colorwheel",
+   "checker",
+   "mandelbrot",
+   "sierpinski"
+  ],
+  "mode_selected_counts": {
+   "0": 1,
+   "1": 2,
+   "2": 20
+  },
+  "mode_selected_images": {
+   "0": [
+    "chelsea"
+   ],
+   "1": [
+    "page",
+    "ui"
+   ],
+   "2": [
+    "camera",
+    "moon",
+    "astronaut",
+    "coffee",
+    "rocket",
+    "brick",
+    "grass",
+    "gravel",
+    "text",
+    "coins",
+    "cell",
+    "ihc",
+    "retina",
+    "hubble",
+    "colorwheel",
+    "checker",
+    "grad_noise",
+    "mandelbrot",
+    "sierpinski",
+    "noise"
+   ]
+  },
+  "focus": {
+   "camera": {
+    "spatial_before_bpp": 3.7713623046875,
+    "spatial_after_bpp": 3.76214599609375,
+    "mode_selected": 2,
+    "v3_before": 3.772247314453125,
+    "v3_after": 3.763031005859375
+   },
+   "moon": {
+    "spatial_before_bpp": 1.126434326171875,
+    "spatial_after_bpp": 1.10064697265625,
+    "mode_selected": 2,
+    "v3_before": 1.12689208984375,
+    "v3_after": 1.101043701171875
+   },
+   "text": {
+    "spatial_before_bpp": 4.175456810631229,
+    "spatial_after_bpp": 4.1566652823920265,
+    "mode_selected": 2,
+    "v3_before": 4.178467607973422,
+    "v3_after": 4.159676079734219
+   },
+   "cell": {
+    "spatial_before_bpp": 1.4441232435597189,
+    "spatial_after_bpp": 1.4205576697892273,
+    "mode_selected": 2,
+    "v3_before": 1.4451844262295082,
+    "v3_after": 1.4216188524590163
+   },
+   "hubble": {
+    "spatial_before_bpp": 12.439672085201794,
+    "spatial_after_bpp": 12.225721692825113,
+    "mode_selected": 2,
+    "v3_before": 12.440688060538116,
+    "v3_after": 12.226737668161435
+   },
+   "ui": {
+    "spatial_before_bpp": 0.05430555555555556,
+    "spatial_after_bpp": 0.05430555555555556,
+    "mode_selected": 1,
+    "v3_before": 0.021064814814814814,
+    "v3_after": 0.021064814814814814
+   },
+   "checker": {
+    "spatial_before_bpp": 0.1978,
+    "spatial_after_bpp": 0.1942,
+    "mode_selected": 2,
+    "v3_before": 0.0894,
+    "v3_after": 0.0894
+   },
+   "sierpinski": {
+    "spatial_before_bpp": 0.60333251953125,
+    "spatial_after_bpp": 0.371246337890625,
+    "mode_selected": 2,
+    "v3_before": 0.001129150390625,
+    "v3_after": 0.001129150390625
+   }
+  },
+  "images": [
+   {
+    "image": "camera",
+    "cat": "自然-灰度",
+    "spatial_plain_bpp": 3.787994384765625,
+    "spatial_ema_bpp": 3.771331787109375,
+    "spatial_ctx_bpp": 3.762115478515625,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 3.7713623046875,
+    "spatial_best_after_bpp": 3.76214599609375,
+    "spatial_win": true,
+    "v3_before": 3.772247314453125,
+    "v3_after": 3.763031005859375
+   },
+   {
+    "image": "moon",
+    "cat": "自然-灰度",
+    "spatial_plain_bpp": 1.12640380859375,
+    "spatial_ema_bpp": 1.148834228515625,
+    "spatial_ctx_bpp": 1.100616455078125,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 1.126434326171875,
+    "spatial_best_after_bpp": 1.10064697265625,
+    "spatial_win": true,
+    "v3_before": 1.12689208984375,
+    "v3_after": 1.101043701171875
+   },
+   {
+    "image": "astronaut",
+    "cat": "自然-彩色",
+    "spatial_plain_bpp": 10.625091552734375,
+    "spatial_ema_bpp": 10.535400390625,
+    "spatial_ctx_bpp": 10.431915283203125,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 10.535430908203125,
+    "spatial_best_after_bpp": 10.43194580078125,
+    "spatial_win": true,
+    "v3_before": 10.50872802734375,
+    "v3_after": 10.432830810546875
+   },
+   {
+    "image": "coffee",
+    "cat": "自然-彩色",
+    "spatial_plain_bpp": 11.041513929618768,
+    "spatial_ema_bpp": 11.035419721407624,
+    "spatial_ctx_bpp": 10.969254032258064,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 11.035465542521994,
+    "spatial_best_after_bpp": 10.969299853372434,
+    "spatial_win": true,
+    "v3_before": 11.03679435483871,
+    "v3_after": 10.97062866568915
+   },
+   {
+    "image": "chelsea",
+    "cat": "自然-彩色",
+    "spatial_plain_bpp": 9.084818920916481,
+    "spatial_ema_bpp": 9.153762010347377,
+    "spatial_ctx_bpp": 9.087124907612713,
+    "mode_selected": 0,
+    "spatial_best_before_bpp": 9.084878048780487,
+    "spatial_best_after_bpp": 9.084878048780487,
+    "spatial_win": true,
+    "v3_before": 9.086592756836659,
+    "v3_after": 9.086592756836659
+   },
+   {
+    "image": "rocket",
+    "cat": "自然-彩色",
+    "spatial_plain_bpp": 7.128198099415204,
+    "spatial_ema_bpp": 7.183845029239766,
+    "spatial_ctx_bpp": 7.10124269005848,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 7.1282437865497075,
+    "spatial_best_after_bpp": 7.101288377192983,
+    "spatial_win": true,
+    "v3_before": 7.1295687134502925,
+    "v3_after": 7.102613304093567
+   },
+   {
+    "image": "brick",
+    "cat": "纹理",
+    "spatial_plain_bpp": 2.701080322265625,
+    "spatial_ema_bpp": 2.731689453125,
+    "spatial_ctx_bpp": 2.667388916015625,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 2.70111083984375,
+    "spatial_best_after_bpp": 2.66741943359375,
+    "spatial_win": true,
+    "v3_before": 2.701995849609375,
+    "v3_after": 2.668304443359375
+   },
+   {
+    "image": "grass",
+    "cat": "纹理",
+    "spatial_plain_bpp": 6.546051025390625,
+    "spatial_ema_bpp": 6.516357421875,
+    "spatial_ctx_bpp": 6.4808349609375,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 6.516387939453125,
+    "spatial_best_after_bpp": 6.480865478515625,
+    "spatial_win": true,
+    "v3_before": 6.483978271484375,
+    "v3_after": 6.48175048828125
+   },
+   {
+    "image": "gravel",
+    "cat": "纹理",
+    "spatial_plain_bpp": 5.7125244140625,
+    "spatial_ema_bpp": 5.717376708984375,
+    "spatial_ctx_bpp": 5.685821533203125,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 5.712554931640625,
+    "spatial_best_after_bpp": 5.68585205078125,
+    "spatial_win": true,
+    "v3_before": 5.71343994140625,
+    "v3_after": 5.686737060546875
+   },
+   {
+    "image": "page",
+    "cat": "文档",
+    "spatial_plain_bpp": 4.155650087260035,
+    "spatial_ema_bpp": 4.141579406631763,
+    "spatial_ctx_bpp": 4.158704188481676,
+    "mode_selected": 1,
+    "spatial_best_before_bpp": 4.141688481675392,
+    "spatial_best_after_bpp": 4.141688481675392,
+    "spatial_win": true,
+    "v3_before": 4.144851657940663,
+    "v3_after": 4.144851657940663
+   },
+   {
+    "image": "text",
+    "cat": "文档",
+    "spatial_plain_bpp": 4.175352990033223,
+    "spatial_ema_bpp": 4.192068106312292,
+    "spatial_ctx_bpp": 4.15656146179402,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 4.175456810631229,
+    "spatial_best_after_bpp": 4.1566652823920265,
+    "spatial_win": true,
+    "v3_before": 4.178467607973422,
+    "v3_after": 4.159676079734219
+   },
+   {
+    "image": "coins",
+    "cat": "科学/医学",
+    "spatial_plain_bpp": 4.703245324532453,
+    "spatial_ema_bpp": 4.700013751375137,
+    "spatial_ctx_bpp": 4.677736523652365,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 4.7000825082508255,
+    "spatial_best_after_bpp": 4.677805280528053,
+    "spatial_win": true,
+    "v3_before": 4.702076457645765,
+    "v3_after": 4.679799229922993
+   },
+   {
+    "image": "cell",
+    "cat": "科学/医学",
+    "spatial_plain_bpp": 1.4650175644028103,
+    "spatial_ema_bpp": 1.4440866510538641,
+    "spatial_ctx_bpp": 1.4205210772833723,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 1.4441232435597189,
+    "spatial_best_after_bpp": 1.4205576697892273,
+    "spatial_win": true,
+    "v3_before": 1.4451844262295082,
+    "v3_after": 1.4216188524590163
+   },
+   {
+    "image": "ihc",
+    "cat": "科学/医学",
+    "spatial_plain_bpp": 9.264892578125,
+    "spatial_ema_bpp": 9.276702880859375,
+    "spatial_ctx_bpp": 9.18756103515625,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 9.264923095703125,
+    "spatial_best_after_bpp": 9.187591552734375,
+    "spatial_win": false,
+    "v3_before": 9.1058349609375,
+    "v3_after": 9.1058349609375
+   },
+   {
+    "image": "retina",
+    "cat": "科学/医学",
+    "spatial_plain_bpp": 5.990234375,
+    "spatial_ema_bpp": 6.0665283203125,
+    "spatial_ctx_bpp": 5.94622802734375,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 5.990264892578125,
+    "spatial_best_after_bpp": 5.946258544921875,
+    "spatial_win": true,
+    "v3_before": 5.99114990234375,
+    "v3_after": 5.9471435546875
+   },
+   {
+    "image": "hubble",
+    "cat": "科学/医学",
+    "spatial_plain_bpp": 12.657581278026905,
+    "spatial_ema_bpp": 12.439637051569507,
+    "spatial_ctx_bpp": 12.225686659192824,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 12.439672085201794,
+    "spatial_best_after_bpp": 12.225721692825113,
+    "spatial_win": true,
+    "v3_before": 12.440688060538116,
+    "v3_after": 12.226737668161435
+   },
+   {
+    "image": "ui",
+    "cat": "合成图形",
+    "spatial_plain_bpp": 0.05430555555555556,
+    "spatial_ema_bpp": 0.05425925925925926,
+    "spatial_ctx_bpp": 0.06023148148148148,
+    "mode_selected": 1,
+    "spatial_best_before_bpp": 0.05430555555555556,
+    "spatial_best_after_bpp": 0.05430555555555556,
+    "spatial_win": true,
+    "v3_before": 0.021064814814814814,
+    "v3_after": 0.021064814814814814
+   },
+   {
+    "image": "colorwheel",
+    "cat": "合成图形",
+    "spatial_plain_bpp": 4.442806148466526,
+    "spatial_ema_bpp": 4.4612806876957825,
+    "spatial_ctx_bpp": 4.328112479055875,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 4.442864427770088,
+    "spatial_best_after_bpp": 4.3281707583594375,
+    "spatial_win": true,
+    "v3_before": 4.389364027099876,
+    "v3_after": 4.329860858162745
+   },
+   {
+    "image": "checker",
+    "cat": "合成图形",
+    "spatial_plain_bpp": 0.2122,
+    "spatial_ema_bpp": 0.1976,
+    "spatial_ctx_bpp": 0.194,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 0.1978,
+    "spatial_best_after_bpp": 0.1942,
+    "spatial_win": true,
+    "v3_before": 0.0894,
+    "v3_after": 0.0894
+   },
+   {
+    "image": "grad_noise",
+    "cat": "合成图形",
+    "spatial_plain_bpp": 4.135145399305555,
+    "spatial_ema_bpp": 3.9796549479166665,
+    "spatial_ctx_bpp": 3.96337890625,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 3.979709201388889,
+    "spatial_best_after_bpp": 3.9634331597222223,
+    "spatial_win": false,
+    "v3_before": 3.8079427083333335,
+    "v3_after": 3.8079427083333335
+   },
+   {
+    "image": "mandelbrot",
+    "cat": "分形",
+    "spatial_plain_bpp": 0.6922607421875,
+    "spatial_ema_bpp": 0.7467041015625,
+    "spatial_ctx_bpp": 0.6864827473958334,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 0.6923014322916666,
+    "spatial_best_after_bpp": 0.6865234375,
+    "spatial_win": true,
+    "v3_before": 0.4921875,
+    "v3_after": 0.48095703125
+   },
+   {
+    "image": "sierpinski",
+    "cat": "分形",
+    "spatial_plain_bpp": 0.60467529296875,
+    "spatial_ema_bpp": 0.603302001953125,
+    "spatial_ctx_bpp": 0.3712158203125,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 0.60333251953125,
+    "spatial_best_after_bpp": 0.371246337890625,
+    "spatial_win": true,
+    "v3_before": 0.001129150390625,
+    "v3_after": 0.001129150390625
+   },
+   {
+    "image": "noise",
+    "cat": "随机噪声",
+    "spatial_plain_bpp": 8.7994384765625,
+    "spatial_ema_bpp": 8.7215576171875,
+    "spatial_ctx_bpp": 8.6912841796875,
+    "mode_selected": 2,
+    "spatial_best_before_bpp": 8.7216796875,
+    "spatial_best_after_bpp": 8.69140625,
+    "spatial_win": false,
+    "v3_before": 8.0035400390625,
+    "v3_after": 8.0035400390625
+   }
+  ]
+ },
+ "timing_seconds": {
+  "enc_plain": 3.338,
+  "enc_ema": 3.434,
+  "enc_ctx": 3.619,
+  "dec_plain": 3.339,
+  "dec_ema": 3.242,
+  "dec_ctx": 3.318,
+  "encode_spatial_ratio_vs_before": 1.534,
+  "decode_ctx_over_plain": 0.994
+ }
+}

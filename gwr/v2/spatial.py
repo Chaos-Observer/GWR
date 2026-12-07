@@ -5,6 +5,9 @@ bound=0 严格无损；bound>0 为近无损（每像素误差 <= bound，JPEG-LS
 上下文：邻域梯度活动度 + 邻居相等模式 + 色度参考亮度残差是否为 0。
 
 预测器库（bank）：8 个因果预测器 + 逐像素 EMA 误差选择，选择零边信息，解码端可复现。
+上下文表（ctxbank）：按 (dx,dy) 方向 9 档 × 边缘强度 2 档 × 活动度 10 档 共 180 个上下文，
+编码端第一遍统计各上下文下 8 个预测器的残差绝对值和，取 argmin 得静态表（3 bit/项），
+表写进空间流头部，解码端查表即可，无因果性问题。
 """
 import numpy as np
 from numba import njit
@@ -15,6 +18,10 @@ S_ZERO, S_SGN, S_GT1, S_GT2, S_PRE = 0, 400, 440, 840, 1240
 S_NCTX = 4096
 
 BANK_N = 8          # 预测器个数
+
+CTX_N = 9 * 2 * 10          # 上下文表项数：方向 9 × 边缘 2 × 活动度 10
+CTX_BITS = 3                # 每项存预测器编号所需位数
+CTX_BYTES = (CTX_N * CTX_BITS + 7) // 8     # 68 字节
 
 
 @njit(cache=True)
@@ -60,9 +67,65 @@ def _bank_pred(pid, a, b, c, d, lo, hi):
 
 
 @njit(cache=True)
-def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf, bank):
+def _ctx_index(a, b, c, d):
+    """因果上下文索引：dx/dy 各 3 档（负/零/正）× 边缘强度 2 档 × 活动度 10 档 = 180。"""
+    dx = a - c
+    dy = b - c
+    sx = 0 if dx < 0 else (2 if dx > 0 else 1)
+    sy = 0 if dy < 0 else (2 if dy > 0 else 1)
+    mag = (dx if dx >= 0 else -dx) + (dy if dy >= 0 else -dy)
+    es = 1 if mag > 1 else 0
+    act = (a - c if a >= c else c - a) + (b - c if b >= c else c - b) + (d - b if d >= b else b - d)
+    aq = _blen(act)
+    if aq > 9:
+        aq = 9
+    return ((sx * 3 + sy) * 2 + es) * 10 + aq
+
+
+@njit(cache=True)
+def _qres(e, bound, step):
+    """量化残差（与 code_plane 中一致），用于第一遍统计。"""
+    if bound > 0:
+        if e >= 0:
+            return (e + bound) // step
+        return -((-e + bound) // step)
+    return e
+
+
+@njit(cache=True)
+def train_table(x, cls, bound, tab):
+    """第一遍：按上下文累加各预测器 |量化残差|，每项取 argmin（平局优先 MED=3）。"""
+    h, w = x.shape
+    step = 2 * bound + 1
+    lo = 0 if cls == 0 else -255
+    hi = 255
+    sums = np.zeros((CTX_N, BANK_N), np.int64)
+    for y in range(h):
+        for i in range(w):
+            a = x[y, i - 1] if i > 0 else (x[y - 1, i] if y > 0 else 0)
+            b = x[y - 1, i] if y > 0 else a
+            c = x[y - 1, i - 1] if (y > 0 and i > 0) else b
+            d = x[y - 1, i + 1] if (y > 0 and i + 1 < w) else b
+            ctx = _ctx_index(a, b, c, d)
+            xv = x[y, i]
+            for k in range(BANK_N):
+                q = _qres(xv - _bank_pred(k, a, b, c, d, lo, hi), bound, step)
+                if q < 0:
+                    q = -q
+                sums[ctx, k] += q
+    for t in range(CTX_N):
+        best = sums[t, 3]
+        pid = 3
+        for k in range(BANK_N):
+            if k != 3 and sums[t, k] < best:
+                best, pid = sums[t, k], k
+        tab[t] = pid
+
+
+@njit(cache=True)
+def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf, mode, tab):
     """x: 编码端原值；rec: 重建值（两端都写）；E: 量化残差（两端都写）；ref: 亮度残差图或空。
-    bank=True 时用 8 预测器 + EMA 选择；False 为原 MED 单预测器。"""
+    mode=0 纯 MED；mode=1 8 预测器 + EMA 选择；mode=2 按上下文查静态表（tab，两端一致）。"""
     h, w = rec.shape
     step = 2 * bound + 1
     has_ref = ref.shape[0] > 0
@@ -77,7 +140,7 @@ def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf, bank):
             c = rec[y - 1, i - 1] if (y > 0 and i > 0) else b
             d = rec[y - 1, i + 1] if (y > 0 and i + 1 < w) else b
             pid = 3
-            if bank:
+            if mode == 1:
                 for k in range(BANK_N):
                     preds[k] = _bank_pred(k, a, b, c, d, lo, hi)
                 # 平局优先 MED（pid=3）：完全可预测处不因并列而被别的预测器挤掉
@@ -87,6 +150,9 @@ def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf, bank):
                     if k != 3 and err[k] < best:
                         best, pid = err[k], k
                 pred = preds[pid]
+            elif mode == 2:
+                pid = tab[_ctx_index(a, b, c, d)]
+                pred = _bank_pred(pid, a, b, c, d, lo, hi)
             else:
                 mx, mn = max(a, b), min(a, b)
                 if c >= mx:
@@ -139,7 +205,7 @@ def code_plane(enc, x, rec, E, ref, cls, bound, P, st, buf, bank):
                 qe = 0
             E[y, i] = qe
             rec[y, i] = pred + qe * step
-            if bank:
+            if mode == 1:
                 # 用刚还原的像素更新各预测器自身的误差；解码端同样持有 rec，故零边信息
                 for k in range(BANK_N):
                     ek = rec[y, i] - preds[k]

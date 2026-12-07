@@ -84,7 +84,7 @@ def test_predbank():
 
 
 def test_spatial_bank_switch():
-    """空间路径预测器库开关：bank=False（纯 MED）与 bank=True 都必须严格可逆。"""
+    """空间路径三种选择器（MED / EMA 库 / 上下文表）都必须严格可逆。"""
     from gwr.v2 import kernel as K
     from gwr.v2 import spatial as S
 
@@ -92,21 +92,51 @@ def test_spatial_bank_switch():
     img = np.clip(np.rint(128 + 70 * np.sin(x / 5) * np.cos(y / 6)), 0, 255).astype(np.int64)
     img = np.ascontiguousarray(img)
     empty = np.zeros((0, 0), np.int64)
-    for bank in (False, True):
+    for mode in (0, 1, 2):
+        tab = np.empty(S.CTX_N, np.int64) if mode == 2 else np.zeros(0, np.int64)
+        if mode == 2:
+            S.train_table(img, 0, 0, tab)
         st, buf = K.new_encoder(img.size * 8 + 4096)
         P = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
         rec, E = np.zeros_like(img), np.zeros_like(img)
-        S.code_plane(True, img, rec, E, empty, 0, 0, P, st, buf, bank)
+        S.code_plane(True, img, rec, E, empty, 0, 0, P, st, buf, mode, tab)
         n = K.finish(st, buf)
         st2, buf2 = K.new_decoder(bytes(buf[:n]))
         P2 = np.full((S.S_NCTX, 2), K.PONE // 2, dtype=np.int64)
         rec2, E2 = np.zeros_like(img), np.zeros_like(img)
-        S.code_plane(False, np.zeros_like(img), rec2, E2, empty, 0, 0, P2, st2, buf2, bank)
-        assert (rec2 == img).all(), bank
+        S.code_plane(False, empty, rec2, E2, empty, 0, 0, P2, st2, buf2, mode, tab)
+        assert (rec2 == img).all(), mode
+
+
+def test_spatial_ctxbank_roundtrip():
+    """上下文表模式（mode=2）往返：灰度、彩色、非 2 的幂尺寸；并验证选择器绝不回退。"""
+    from gwr.v2 import codec as C2
+
+    rng = np.random.default_rng(5)
+    y, x = np.mgrid[0:61, 0:97]
+    gray = (128 + 60 * np.sin(x / 9) * np.cos(y / 7)).astype(np.uint8)
+    rgb = np.stack([gray, gray[::-1], 255 - gray], -1)
+    odd = rng.integers(0, 256, (37, 53), dtype=np.uint8)
+    for img in (gray, rgb, odd):
+        h, w = img.shape[:2]
+        C = 1 if img.ndim == 2 else 3
+        body, rec = C2._spatial(img, 0, 2)
+        assert (rec == img).all(), img.shape
+        assert len(body) > C * C2.S.CTX_BYTES, img.shape
+        dec = C2._spatial_dec(b"\x02" + body, h, w, C, 0)
+        assert (dec == img).all(), img.shape
+        # 三模式选择：结果不可能比纯 MED 候选更大（平局保留小者）
+        plain, _ = C2._spatial(img, 0, 0)
+        best, _ = C2._spatial_best(img, 0)
+        assert len(best) <= len(plain) + 1, img.shape
+        # 3 bit 打包自洽
+        tab = rng.integers(0, 8, C2.S.CTX_N).astype(np.int64)
+        assert (C2._unpack_table(C2._pack_table(tab)) == tab).all()
 
 
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
-               test_v3_preproc, test_predbank, test_spatial_bank_switch):
+               test_v3_preproc, test_predbank, test_spatial_bank_switch,
+               test_spatial_ctxbank_roundtrip):
         fn()
         print("ok", fn.__name__)
