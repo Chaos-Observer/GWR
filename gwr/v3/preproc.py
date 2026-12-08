@@ -12,9 +12,10 @@ import struct
 import numpy as np
 from numba import njit
 
-NONE, PERIOD, PALETTE, REMAP, MEDLIFT, XORLIFT, CARULE, PREDBANK = 0, 1, 2, 3, 4, 5, 6, 7
+NONE, PERIOD, PALETTE, REMAP, MEDLIFT, XORLIFT, CARULE, PREDBANK, PROCEDURAL = 0, 1, 2, 3, 4, 5, 6, 7, 8
 NAMES = {NONE: "原始", PERIOD: "周期平铺", PALETTE: "调色板", REMAP: "值域压紧",
-         MEDLIFT: "MED 提升", XORLIFT: "XOR 提升", CARULE: "元胞规则", PREDBANK: "预测器库"}
+         MEDLIFT: "MED 提升", XORLIFT: "XOR 提升", CARULE: "元胞规则", PREDBANK: "预测器库",
+         PROCEDURAL: "程序化生成"}
 
 
 # ---------------------------------------------------------------- 周期
@@ -317,6 +318,22 @@ def candidates(img, lossy=False):
         ca = _ca_detect(img)
         if ca is not None:
             out.append(ca)
+
+    # 尝试程序化逆向合成（NS-GWR 程序化生成器）
+    try:
+        from ..procedural.synthesizer import synthesize_program
+        synth_res = synthesize_program(img)
+        if synth_res is not None:
+            prog, is_exact, res = synth_res
+            payload = prog.to_bytes()
+            if is_exact:
+                # 确定性完全精确生成：残差为微型 2x2 全零占位，体积基本仅由 payload 决定
+                out.append((PROCEDURAL, np.zeros((2, 2), np.uint8), payload))
+            elif res is not None:
+                out.append((PROCEDURAL, res, payload))
+    except Exception:
+        pass
+
     return out
 
 
@@ -359,4 +376,10 @@ def inverse(kind, data, payload, shape):
             b[0] = 1; b[:, 0] = 1
         _ca_build(b, table, b)
         return np.where(b == 1, u1, u0).astype(np.uint8)
+    if kind == PROCEDURAL:
+        from ..procedural.vm import execute_program
+        base = execute_program(payload, shape)
+        if data.shape == shape:
+            return ((base.astype(np.int16) + data.astype(np.int16)) & 255).astype(np.uint8)
+        return base
     raise ValueError(kind)

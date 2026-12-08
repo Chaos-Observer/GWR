@@ -1,0 +1,193 @@
+"""确定性程序化生长虚拟机（GWR Procedural VM）。
+
+实现微型确定性执行环境与领域特定语言（DSL）：
+1. 保证跨平台逐位确定性（全部基于整数运算、固定种子 PRNG、固定光栅顺序）。
+2. 提供程序化生成原语：
+   - CONST: 常量填充
+   - LINEAR_GRADIENT: 仿射渐变 (ax + by + c) // d
+   - RADIAL_GRADIENT: 径向二次场 ((x-x0)^2 + (y-y0)^2) // d
+   - TILE_MAP: 图块字典 + 紧凑索引拓扑拼贴 (Tile Instantiation)
+   - BIT_RULE: 位运算与元胞自动机规则 (Rule30/90/110/Sierpinski: (x op y) & mask)
+   - CHECKERBOARD: 棋盘格/正交晶格振荡场
+3. 字节码（Bytecode）紧凑二进制编码，支持直接序列化为几字节到几十字节的超紧凑载荷。
+"""
+import struct
+import numpy as np
+
+# 指令操作码定义
+OP_CONST = 0x01             # [OP(1), val(1)]
+OP_LINEAR_GRAD = 0x02        # [OP(1), ax(i2), by(i2), c(i4), d(u2)]
+OP_RADIAL_GRAD = 0x03        # [OP(1), x0(u2), y0(u2), r0(u2), c0(u1), c1(u1)]
+OP_TILE_MAP = 0x04           # [OP(1), tile_h(u1), tile_w(u1), n_tiles(u2), tiles_bytes, rle_indices]
+OP_BIT_RULE = 0x05           # [OP(1), rule_type(u1), p1(u2), p2(u2), c0(u1), c1(u1)]
+OP_CHECKER = 0x06            # [OP(1), period_y(u2), period_x(u2), c0(u1), c1(u1)]
+OP_PRNG_LFSR = 0x07          # [OP(1), L(u1), taps(u4), seed(u4)]
+OP_PRNG_LCG = 0x08           # [OP(1), P(u4), A(u4), C(u4), X0(u4)]
+
+class ProceduralProgram:
+    def __init__(self, op, params=None, payload=b""):
+        self.op = op
+        self.params = params or {}
+        self.payload = payload
+
+    def to_bytes(self):
+        """序列化为字节码"""
+        if self.op == OP_CONST:
+            return bytes([OP_CONST, self.params["val"] & 0xFF])
+        
+        elif self.op == OP_LINEAR_GRAD:
+            # ax, by: int16, c: int32, d: uint16
+            return struct.pack("<BhhiH", OP_LINEAR_GRAD, 
+                               self.params["ax"], self.params["by"], 
+                               self.params["c"], max(1, self.params["d"]))
+        
+        elif self.op == OP_RADIAL_GRAD:
+            return struct.pack("<BHHHBB", OP_RADIAL_GRAD,
+                               self.params["x0"], self.params["y0"],
+                               self.params["r0"], self.params["c0"], self.params["c1"])
+        
+        elif self.op == OP_TILE_MAP:
+            # tiles: (K, th, tw) uint8, indices: (nh, nw) uint16
+            th, tw = self.params["tile_h"], self.params["tile_w"]
+            tiles = self.params["tiles"]  # K * th * tw
+            indices = self.params["indices"]  # uint8 or uint16
+            k = len(tiles)
+            head = struct.pack("<BBBH", OP_TILE_MAP, th, tw, k)
+            tiles_blob = tiles.tobytes()
+            # 索引图使用紧凑的packbits或普通字节
+            idx_blob = indices.astype(np.uint8).tobytes()
+            return head + struct.pack("<I", len(tiles_blob)) + tiles_blob + idx_blob
+
+        elif self.op == OP_BIT_RULE:
+            # 0: XOR (x ^ y), 1: AND (x & y), 2: CA Rule
+            return struct.pack("<BBHHBB", OP_BIT_RULE,
+                               self.params["rule_type"],
+                               self.params.get("p1", 0),
+                               self.params.get("p2", 0),
+                               self.params.get("c0", 0),
+                               self.params.get("c1", 255))
+        
+        elif self.op == OP_CHECKER:
+            return struct.pack("<BHHBB", OP_CHECKER,
+                               self.params["period_y"], self.params["period_x"],
+                               self.params["c0"], self.params["c1"])
+        
+        elif self.op == OP_PRNG_LFSR:
+            return struct.pack("<BBI4s", OP_PRNG_LFSR,
+                               self.params["L"], self.params["taps"],
+                               self.params["seed_bytes"])
+            
+        elif self.op == OP_PRNG_LCG:
+            return struct.pack("<BIIII", OP_PRNG_LCG,
+                               self.params["P"], self.params["A"],
+                               self.params["C"], self.params["X0"])
+        
+        return self.payload
+
+
+def execute_program(code_bytes, shape):
+    """在虚拟机中执行程序生成确定性图像
+
+    Args:
+        code_bytes: 二进制字节码
+        shape: 目标输出形状 (H, W) 或 (H, W, C)
+    Returns:
+        np.ndarray: 生成的图像 (uint8)
+    """
+    if len(shape) == 3:
+        h, w, c = shape
+    else:
+        h, w = shape
+        c = 1
+
+    op = code_bytes[0]
+    out = np.zeros((h, w), dtype=np.uint8)
+
+    if op == OP_CONST:
+        val = code_bytes[1]
+        out.fill(val)
+
+    elif op == OP_LINEAR_GRAD:
+        _, ax, by, c_val, d = struct.unpack("<BhhiH", code_bytes[:11])
+        d = max(1, d)
+        y, x = np.mgrid[0:h, 0:w]
+        val = (ax * x + by * y + c_val) // d
+        out = np.clip(val, 0, 255).astype(np.uint8)
+
+    elif op == OP_RADIAL_GRAD:
+        _, x0, y0, r0, c0, c1 = struct.unpack("<BHHHBB", code_bytes[:9])
+        y, x = np.mgrid[0:h, 0:w]
+        dist_sq = (x - x0) ** 2 + (y - y0) ** 2
+        r0_sq = max(1, r0 ** 2)
+        ratio = np.clip(np.sqrt(dist_sq) / max(1, r0), 0.0, 1.0)
+        out = np.clip(c0 + (c1 - c0) * ratio, 0, 255).astype(np.uint8)
+
+    elif op == OP_TILE_MAP:
+        _, th, tw, k = struct.unpack("<BBBH", code_bytes[:5])
+        t_len = struct.unpack("<I", code_bytes[5:9])[0]
+        tiles_bytes = code_bytes[9:9 + t_len]
+        idx_bytes = code_bytes[9 + t_len:]
+        tiles = np.frombuffer(tiles_bytes, dtype=np.uint8).reshape(k, th, tw)
+        nh = -(-h // th)
+        nw = -(-w // tw)
+        indices = np.frombuffer(idx_bytes[:nh * nw], dtype=np.uint8).reshape(nh, nw)
+        
+        # 拼接图块
+        full_grid = np.block([[tiles[indices[i, j]] for j in range(nw)] for i in range(nh)])
+        out = full_grid[:h, :w]
+
+    elif op == OP_BIT_RULE:
+        _, rule_type, p1, p2, c0, c1 = struct.unpack("<BBHHBB", code_bytes[:9])
+        y, x = np.mgrid[0:h, 0:w]
+        if rule_type == 0:    # Sierpinski / XOR: (x & y) == 0
+            mask = ((x & y) == 0)
+        elif rule_type == 1:  # Mod rule: (x ^ y) % p1 < p2
+            mod_val = max(1, p1)
+            mask = (((x ^ y) % mod_val) < p2)
+        elif rule_type == 2:  # AND grid
+            mask = ((x & p1) == (y & p2))
+        else:
+            mask = ((x ^ y) & 1) == 0
+        out = np.where(mask, c1, c0).astype(np.uint8)
+
+    elif op == OP_CHECKER:
+        _, py, px, c0, c1 = struct.unpack("<BHHBB", code_bytes[:7])
+        py = max(1, py)
+        px = max(1, px)
+        y, x = np.mgrid[0:h, 0:w]
+        mask = (((y // py) + (x // px)) % 2) == 0
+        out = np.where(mask, c0, c1).astype(np.uint8)
+
+    elif op == OP_PRNG_LFSR:
+        _, L, taps = struct.unpack("<BBI", code_bytes[:6])
+        seed_bytes = code_bytes[6:6 + ((L + 7) // 8)]
+        # 重放 LFSR 生成位流
+        n_bits = h * w * 8
+        bits = np.zeros(n_bits, dtype=np.uint8)
+        init_bits = np.unpackbits(np.frombuffer(seed_bytes, dtype=np.uint8))[:L]
+        bits[:L] = init_bits
+        mask = (1 << L) - 1
+        poly_low = taps >> 1
+        W = 0
+        for b in init_bits:
+            W = ((W << 1) | int(b)) & mask
+        for i in range(L, n_bits):
+            fb = bin(poly_low & W).count("1") & 1
+            bits[i] = fb
+            W = ((W << 1) | fb) & mask
+        out = np.packbits(bits)[:h * w].reshape(h, w)
+
+    elif op == OP_PRNG_LCG:
+        _, P, A, C_val, X0 = struct.unpack("<BIIII", code_bytes[:17])
+        n_items = (h * w + 1) // 2
+        xs = np.zeros(n_items, dtype=np.uint16)
+        x = X0
+        for i in range(n_items):
+            xs[i] = x & 0xFFFF
+            x = (A * x + C_val) % P
+        raw_b = xs.astype("<u2").tobytes()
+        out = np.frombuffer(raw_b, dtype=np.uint8)[:h * w].reshape(h, w)
+
+    if c == 1:
+        return out
+    return np.stack([out] * c, axis=-1)

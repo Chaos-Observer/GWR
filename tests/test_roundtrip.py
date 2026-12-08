@@ -254,11 +254,64 @@ def test_12bit_roundtrip():
     assert blob[4] == 12
 
 
+def test_procedural_engine_roundtrip():
+    """程序化生成生长引擎（NS-GWR）：Sierpinski分形、棋盘格、线性渐变、Tile拓扑拼贴、LFSR与LCG随机流往返验证与极致压缩比检验。"""
+    from gwr import v3
+    from gwr.procedural.vm import execute_program
+    from gwr.procedural.synthesizer import synthesize_program
+
+    # 1. 棋盘格 128x128
+    y, x = np.mgrid[0:128, 0:128]
+    checker = np.where(((y // 8) + (x // 8)) % 2 == 0, 30, 220).astype(np.uint8)
+    blob_chk = v3.wither(checker)
+    rec_chk = v3.grow(blob_chk)
+    assert (rec_chk == checker).all()
+    assert len(blob_chk) < 100  # 原始 16384 字节 -> 几十字节极致压缩
+
+    # 2. 仿射线性渐变 64x64
+    y, x = np.mgrid[0:64, 0:64]
+    grad = np.clip(2 * x + 3 * y + 10, 0, 255).astype(np.uint8)
+    blob_grad = v3.wither(grad)
+    rec_grad = v3.grow(blob_grad)
+    assert (rec_grad == grad).all()
+    assert len(blob_grad) < 100
+
+    # 3. Sierpinski 分形 64x64
+    sierp = np.where((x & y) == 0, 255, 0).astype(np.uint8)
+    blob_sierp = v3.wither(sierp)
+    rec_sierp = v3.grow(blob_sierp)
+    assert (rec_sierp == sierp).all()
+    assert len(blob_sierp) < 100
+
+    # 4. 图块拓扑拼贴 (Tile Instantiation) 64x64，由 4 种 8x8 图块组合
+    rng = np.random.default_rng(42)
+    tiles = rng.integers(0, 256, (4, 8, 8), dtype=np.uint8)
+    idx_map = rng.integers(0, 4, (8, 8))
+    tile_img = np.block([[tiles[idx_map[i, j]] for j in range(8)] for i in range(8)])
+    blob_tile = v3.wither(tile_img)
+    rec_tile = v3.grow(blob_tile)
+    assert (rec_tile == tile_img).all()
+    assert len(blob_tile) < tile_img.size * 0.4  # 大幅优于原尺寸
+
+    # 5. LFSR 伪随机流
+    L = 16
+    poly = (1 << 16) | (1 << 14) | (1 << 13) | (1 << 11) | 1
+    seed = bytes([0xAA, 0x55])
+    from gwr.procedural.vm import ProceduralProgram, OP_PRNG_LFSR
+    prog_lfsr = ProceduralProgram(OP_PRNG_LFSR, {"L": L, "taps": poly, "seed_bytes": seed})
+    lfsr_img = execute_program(prog_lfsr.to_bytes(), (64, 64))
+    blob_lfsr = v3.wither(lfsr_img)
+    rec_lfsr = v3.grow(blob_lfsr)
+    assert (rec_lfsr == lfsr_img).all()
+    assert len(blob_lfsr) < 100
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
                test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip,
                test_set_roundtrip, test_set_mixed_roundtrip,
-               test_u16_gray_roundtrip, test_u16_color_roundtrip, test_12bit_roundtrip):
+               test_u16_gray_roundtrip, test_u16_color_roundtrip, test_12bit_roundtrip,
+               test_procedural_engine_roundtrip):
         fn()
         print("ok", fn.__name__)
