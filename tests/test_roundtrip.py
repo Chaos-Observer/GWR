@@ -297,13 +297,51 @@ def test_procedural_engine_roundtrip():
     L = 16
     poly = (1 << 16) | (1 << 14) | (1 << 13) | (1 << 11) | 1
     seed = bytes([0xAA, 0x55])
-    from gwr.procedural.vm import ProceduralProgram, OP_PRNG_LFSR
+    from gwr.procedural.vm import (
+        ProceduralProgram, OP_PRNG_LFSR, OP_RADIAL_GRAD, OP_CA_1D, OP_BILINEAR
+    )
     prog_lfsr = ProceduralProgram(OP_PRNG_LFSR, {"L": L, "taps": poly, "seed_bytes": seed})
     lfsr_img = execute_program(prog_lfsr.to_bytes(), (64, 64))
     blob_lfsr = v3.wither(lfsr_img)
     rec_lfsr = v3.grow(blob_lfsr)
     assert (rec_lfsr == lfsr_img).all()
     assert len(blob_lfsr) < 100
+
+    # 6. 纯整数定点化径向二次渐变场 (OP_RADIAL_GRAD) 64x64
+    prog_rad = ProceduralProgram(OP_RADIAL_GRAD, {
+        "x0": 32, "y0": 32, "r0": 30, "c0": 20, "c1": 200
+    })
+    rad_img = execute_program(prog_rad.to_bytes(), (64, 64))
+    blob_rad = v3.wither(rad_img)
+    rec_rad = v3.grow(blob_rad)
+    assert (rec_rad == rad_img).all()
+    assert len(blob_rad) < 100  # 4096 字节 -> 几字节极致压缩
+
+    # 7. 一维 Wolfram 元胞自动机 (Rule 30 & Rule 110) 64x64
+    init_bits = np.zeros(64, dtype=np.uint8)
+    init_bits[32] = 1  # 经典单点初态
+    prog_ca = ProceduralProgram(OP_CA_1D, {
+        "rule": 30,
+        "init_len": 64,
+        "init_bytes": np.packbits(init_bits).tobytes(),
+        "c0": 10,
+        "c1": 240
+    })
+    ca_img = execute_program(prog_ca.to_bytes(), (64, 64))
+    blob_ca = v3.wither(ca_img)
+    rec_ca = v3.grow(blob_ca)
+    assert (rec_ca == ca_img).all()
+    assert len(blob_ca) < 100
+
+    # 8. 双线性曲面 (OP_BILINEAR) 16x16 未饱和测试
+    prog_bi = ProceduralProgram(OP_BILINEAR, {
+        "a": 1, "b": 1, "c": 1, "d": 5, "div": 1
+    })
+    bi_img = execute_program(prog_bi.to_bytes(), (15, 15))
+    blob_bi = v3.wither(bi_img)
+    rec_bi = v3.grow(blob_bi)
+    assert (rec_bi == bi_img).all()
+    assert len(blob_bi) < 100
 
 
 if __name__ == "__main__":

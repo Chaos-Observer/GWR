@@ -23,6 +23,8 @@ OP_BIT_RULE = 0x05           # [OP(1), rule_type(u1), p1(u2), p2(u2), c0(u1), c1
 OP_CHECKER = 0x06            # [OP(1), period_y(u2), period_x(u2), c0(u1), c1(u1)]
 OP_PRNG_LFSR = 0x07          # [OP(1), L(u1), taps(u4), seed(u4)]
 OP_PRNG_LCG = 0x08           # [OP(1), P(u4), A(u4), C(u4), X0(u4)]
+OP_CA_1D = 0x09              # [OP(1), rule(u1), init_mode(u1), init_len(u2), init_bits]
+OP_BILINEAR = 0x0A           # [OP(1), a(i4), b(i4), c(i4), d(i4), div(u4)]  (a*x*y + b*x + c*y + d) // div
 
 class ProceduralProgram:
     def __init__(self, op, params=None, payload=b""):
@@ -45,6 +47,24 @@ class ProceduralProgram:
             return struct.pack("<BHHHBB", OP_RADIAL_GRAD,
                                self.params["x0"], self.params["y0"],
                                self.params["r0"], self.params["c0"], self.params["c1"])
+        
+        elif self.op == OP_CA_1D:
+            # rule: uint8 (Wolfram rule 0..255)
+            # init_bits: bytes packed from first row
+            rule = self.params["rule"] & 0xFF
+            init_bytes = self.params["init_bytes"]
+            init_len = self.params["init_len"]
+            c0 = self.params.get("c0", 0) & 0xFF
+            c1 = self.params.get("c1", 255) & 0xFF
+            head = struct.pack("<BBHHBB", OP_CA_1D, rule, 0, init_len, c0, c1)
+            return head + init_bytes
+
+        elif self.op == OP_BILINEAR:
+            # a: int32, b: int32, c: int32, d: int32, div: uint32
+            return struct.pack("<BiiiiI", OP_BILINEAR,
+                               self.params["a"], self.params["b"],
+                               self.params["c"], self.params["d"],
+                               max(1, self.params.get("div", 1)))
         
         elif self.op == OP_TILE_MAP:
             # tiles: (K, th, tw) uint8, indices: (nh, nw) uint16
@@ -119,8 +139,10 @@ def execute_program(code_bytes, shape):
         y, x = np.mgrid[0:h, 0:w]
         dist_sq = (x - x0) ** 2 + (y - y0) ** 2
         r0_sq = max(1, r0 ** 2)
-        ratio = np.clip(np.sqrt(dist_sq) / max(1, r0), 0.0, 1.0)
-        out = np.clip(c0 + (c1 - c0) * ratio, 0, 255).astype(np.uint8)
+        # 纯整数二次衰减：ratio_scaled = min(65536, (dist_sq << 16) // r0_sq)
+        ratio_scaled = np.minimum(65536, (dist_sq.astype(np.int64) * 65536) // r0_sq)
+        val = int(c0) + ((int(c1) - int(c0)) * ratio_scaled + 32768) // 65536
+        out = np.clip(val, 0, 255).astype(np.uint8)
 
     elif op == OP_TILE_MAP:
         _, th, tw, k = struct.unpack("<BBBH", code_bytes[:5])
@@ -187,6 +209,39 @@ def execute_program(code_bytes, shape):
             x = (A * x + C_val) % P
         raw_b = xs.astype("<u2").tobytes()
         out = np.frombuffer(raw_b, dtype=np.uint8)[:h * w].reshape(h, w)
+
+    elif op == OP_CA_1D:
+        # [OP(1), rule(u1), 0(u1), init_len(u2), c0(u1), c1(u1)] + init_bytes
+        _, rule, _, init_len, c0, c1 = struct.unpack("<BBHHBB", code_bytes[:8])
+        init_bytes = code_bytes[8:8 + ((init_len + 7) // 8)]
+        first_row_bits = np.unpackbits(np.frombuffer(init_bytes, dtype=np.uint8))[:init_len]
+        
+        # 构建一维 CA 演化表 (8态查找表: bit 7..0 对应 111..000)
+        lut = np.array([(rule >> i) & 1 for i in range(8)], dtype=np.uint8)
+        
+        ca_grid = np.zeros((h, w), dtype=np.uint8)
+        # 初始化第 0 行
+        copy_len = min(w, len(first_row_bits))
+        ca_grid[0, :copy_len] = first_row_bits[:copy_len]
+        
+        # 逐行根据周期/零边界演化
+        for t in range(1, h):
+            prev = ca_grid[t - 1]
+            left = np.pad(prev[:-1], (1, 0), mode="constant", constant_values=0)
+            right = np.pad(prev[1:], (0, 1), mode="constant", constant_values=0)
+            idx = (left << 2) | (prev << 1) | right
+            ca_grid[t] = lut[idx]
+            
+        out = np.where(ca_grid == 1, c1, c0).astype(np.uint8)
+
+    elif op == OP_BILINEAR:
+        # [OP(1), a(i4), b(i4), c(i4), d(i4), div(u4)]
+        _, a, b, c_coeff, d_coeff, div_val = struct.unpack("<BiiiiI", code_bytes[:21])
+        div_val = max(1, div_val)
+        y, x = np.mgrid[0:h, 0:w]
+        # (a*x*y + b*x + c*y + d) // div
+        val = (a * x * y + b * x + c_coeff * y + d_coeff) // div_val
+        out = np.clip(val, 0, 255).astype(np.uint8)
 
     if c == 1:
         return out

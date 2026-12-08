@@ -19,7 +19,7 @@ import numpy as np
 from .vm import (
     OP_CONST, OP_LINEAR_GRAD, OP_RADIAL_GRAD,
     OP_TILE_MAP, OP_BIT_RULE, OP_CHECKER,
-    OP_PRNG_LFSR, OP_PRNG_LCG,
+    OP_PRNG_LFSR, OP_PRNG_LCG, OP_CA_1D, OP_BILINEAR,
     ProceduralProgram, execute_program
 )
 
@@ -123,6 +123,211 @@ def solve_bit_rule(img):
                     return ProceduralProgram(OP_BIT_RULE, {
                         "rule_type": 1, "p1": p1, "p2": p2, "c0": ca, "c1": cb
                     })
+    return None
+
+
+def solve_radial_grad(img):
+    """纯整数定点化径向二次场反解检验：
+    dist_sq = (x - x0)**2 + (y - y0)**2
+    ratio_scaled = min(65536, (dist_sq * 65536) // r0_sq)
+    val = c0 + ((c1 - c0) * ratio_scaled + 32768) // 65536
+    """
+    h, w = img.shape[:2]
+    if h < 3 or w < 3 or img.ndim == 3:
+        return None
+
+    min_val, max_val = int(img.min()), int(img.max())
+    if min_val == max_val:
+        return None
+
+    # 寻找极值点作为候选圆心 (x0, y0)
+    # 中心点通常对应全局极小值或极大值
+    centers = []
+    # 1. 最小值处
+    min_pts = np.argwhere(img == min_val)
+    if len(min_pts) > 0:
+        cy, cx = np.round(min_pts.mean(axis=0)).astype(int)
+        centers.append((cx, cy, min_val, max_val))
+    # 2. 最大值处
+    max_pts = np.argwhere(img == max_val)
+    if len(max_pts) > 0:
+        cy, cx = np.round(max_pts.mean(axis=0)).astype(int)
+        centers.append((cx, cy, max_val, min_val))
+    # 3. 几何中心
+    centers.append((w // 2, h // 2, int(img[h // 2, w // 2]), max_val if img[h // 2, w // 2] == min_val else min_val))
+
+    y, x = np.mgrid[0:h, 0:w]
+
+    for x0, y0, c0, c1 in centers:
+        if not (0 <= x0 < w and 0 <= y0 < h):
+            continue
+        c0 = int(img[y0, x0])
+        dist_sq = (x - x0) ** 2 + (y - y0) ** 2
+        # 寻找边界或者离圆心最远的点对应的 r0
+        max_dist = int(np.sqrt(dist_sq.max())) + 1
+        # 在边缘点或根据已知像素推算 r0
+        # 选取几个特征距离点估算 r0
+        # 如果 val = c0 + (c1 - c0) * dist_sq / r0^2
+        # (val - c0) / (c1 - c0) = dist_sq / r0_sq  => r0_sq = dist_sq * (c1 - c0) / (val - c0)
+        r0_candidates = set()
+        r0_candidates.add(max(1, max_dist))
+        r0_candidates.add(max(1, max(w, h)))
+        r0_candidates.add(max(1, min(w, h) // 2))
+
+        # 从非中心非饱和点估计 r0
+        diff = img.astype(int) - c0
+        denom = c1 - c0
+        if denom != 0:
+            valid_mask = (diff != 0) & (img != c1)
+            if np.any(valid_mask):
+                sample_d2 = dist_sq[valid_mask]
+                sample_diff = diff[valid_mask]
+                # 取前 10 个样本推算 r0
+                for s_d2, s_df in zip(sample_d2[:10], sample_diff[:10]):
+                    if s_df * denom > 0:
+                        est_r0_sq = (s_d2 * 65536 * denom) / (s_df * 65536)
+                        if est_r0_sq > 0:
+                            est_r0 = int(np.round(np.sqrt(est_r0_sq)))
+                            for delta in (-2, -1, 0, 1, 2):
+                                if est_r0 + delta > 0:
+                                    r0_candidates.add(est_r0 + delta)
+
+        for r0 in r0_candidates:
+            if r0 <= 0 or r0 > 65535:
+                continue
+            r0_sq = r0 ** 2
+            ratio_scaled = np.minimum(65536, (dist_sq.astype(np.int64) * 65536) // r0_sq)
+            val = c0 + ((c1 - c0) * ratio_scaled + 32768) // 65536
+            pred = np.clip(val, 0, 255).astype(np.uint8)
+            if np.array_equal(pred, img):
+                return ProceduralProgram(OP_RADIAL_GRAD, {
+                    "x0": int(x0), "y0": int(y0), "r0": int(r0),
+                    "c0": int(c0), "c1": int(c1)
+                })
+
+    return None
+
+
+def solve_ca_1d(img):
+    """一维初等元胞自动机 (Wolfram 1D CA) 逆向反解与规则推导"""
+    h, w = img.shape[:2]
+    if h < 2 or w < 3 or img.ndim == 3:
+        return None
+    u = np.unique(img)
+    if len(u) != 2:
+        return None
+    c0, c1 = int(u[0]), int(u[1])
+
+    # 转化为 0/1 状态矩阵 (img == c1 为 1)
+    grid = (img == c1).astype(np.uint8)
+
+    # 从前两行的演化反推规则
+    # 对每种 (left, center, right) 3-bit 模式 (0..7)，检查第 t 行是否有一致的演化输出
+    prev = grid[:-1]  # shape (h-1, w)
+    next_row = grid[1:]  # shape (h-1, w)
+
+    left = np.pad(prev[:, :-1], ((0, 0), (1, 0)), mode="constant", constant_values=0)
+    right = np.pad(prev[:, 1:], ((0, 0), (0, 1)), mode="constant", constant_values=0)
+    idx = (left << 2) | (prev << 1) | right
+
+    # 统计每个模式 (0..7) 对应的转移状态
+    rule_bits = {}
+    for pattern in range(8):
+        mask = (idx == pattern)
+        if np.any(mask):
+            outputs = next_row[mask]
+            if np.all(outputs == outputs[0]):
+                rule_bits[pattern] = int(outputs[0])
+            else:
+                # 存在转移不一致，说明并非标准一维元胞自动机
+                return None
+
+    # 未出现的 pattern 可以设为 0 或者从已知规则推断，构造候选规则列表
+    unseen = [p for p in range(8) if p not in rule_bits]
+    if len(unseen) > 3:
+        # 模式覆盖太少，可能误判
+        return None
+
+    # 尝试补全并验证
+    base_rule = sum(rule_bits[p] << p for p in rule_bits)
+    # 对于未观察到的 pattern，穷举所有 2^(len(unseen)) 种可能
+    candidate_rules = []
+    n_unseen = len(unseen)
+    for mask_val in range(1 << n_unseen):
+        r = base_rule
+        for i, p in enumerate(unseen):
+            if (mask_val >> i) & 1:
+                r |= (1 << p)
+        candidate_rules.append(r)
+
+    # 打包首行二进制位
+    init_bits = grid[0]
+    init_bytes = np.packbits(init_bits).tobytes()
+
+    for cand_rule in candidate_rules:
+        prog = ProceduralProgram(OP_CA_1D, {
+            "rule": cand_rule,
+            "init_len": w,
+            "init_bytes": init_bytes,
+            "c0": c0,
+            "c1": c1
+        })
+        rec = execute_program(prog.to_bytes(), (h, w))
+        if np.array_equal(rec, img):
+            return prog
+
+    return None
+
+
+def solve_bilinear(img):
+    """双线性曲面反解拟合：(a*x*y + b*x + c*y + d) // div"""
+    h, w = img.shape[:2]
+    if h < 2 or w < 2 or img.ndim == 3:
+        return None
+
+    # 二阶混合差分检验：D_xy = img[y+1, x+1] - img[y+1, x] - img[y, x+1] + img[y, x]
+    # 如果完全由整数除法 (a*x*y + b*x + c*y + d) // div 产生
+    # 当 div=1 时，D_xy 恒为常数 a
+    d_xy = (img[1:, 1:].astype(int) - img[1:, :-1].astype(int) -
+            img[:-1, 1:].astype(int) + img[:-1, :-1].astype(int))
+
+    y, x = np.mgrid[0:h, 0:w]
+
+    # 情况 1: div = 1 直接精确解
+    if d_xy.min() == d_xy.max():
+        a = int(d_xy[0, 0])
+        # 若 a 确定，则 img[y, x] - a*x*y = b*x + c*y + d
+        rem = img.astype(int) - a * x * y
+        diff_x = rem[0, 1:] - rem[0, :-1]
+        diff_y = rem[1:, 0] - rem[:-1, 0]
+        if diff_x.min() == diff_x.max() and diff_y.min() == diff_y.max():
+            b = int(diff_x[0])
+            c_coeff = int(diff_y[0])
+            d_coeff = int(rem[0, 0])
+            prog = ProceduralProgram(OP_BILINEAR, {
+                "a": a, "b": b, "c": c_coeff, "d": d_coeff, "div": 1
+            })
+            pred = execute_program(prog.to_bytes(), (h, w))
+            if np.array_equal(pred, img):
+                return prog
+
+    # 情况 2: div 缩放求解（如插值平面）
+    # 采用四个角点精确拟合求解
+    # f(0,0)=d/div, f(w-1,0)=(b*(w-1)+d)/div, f(0,h-1)=(c*(h-1)+d)/div, f(w-1,h-1)=(a*(w-1)*(h-1)+...)/div
+    for div_val in [1, 2, 4, 8, 16, 32, 64, 128, 256, 1024]:
+        d_val = int(img[0, 0]) * div_val
+        b_val = ((int(img[0, -1]) * div_val) - d_val) // (w - 1)
+        c_val = ((int(img[-1, 0]) * div_val) - d_val) // (h - 1)
+        a_val = (((int(img[-1, -1]) * div_val) - d_val - b_val * (w - 1) - c_val * (h - 1)) //
+                 ((w - 1) * (h - 1)))
+
+        prog = ProceduralProgram(OP_BILINEAR, {
+            "a": a_val, "b": b_val, "c": c_val, "d": d_val, "div": div_val
+        })
+        pred = execute_program(prog.to_bytes(), (h, w))
+        if np.array_equal(pred, img):
+            return prog
+
     return None
 
 
@@ -307,7 +512,22 @@ def synthesize_program(img, allow_approx=False):
     if prog:
         return prog, True, None
 
-    # 5. 尝试 PRNG 发生器（LFSR / LCG）
+    # 5. 尝试双线性曲面
+    prog = solve_bilinear(img)
+    if prog:
+        return prog, True, None
+
+    # 6. 尝试径向二次渐变场
+    prog = solve_radial_grad(img)
+    if prog:
+        return prog, True, None
+
+    # 7. 尝试一维元胞自动机 (Wolfram 1D CA)
+    prog = solve_ca_1d(img)
+    if prog:
+        return prog, True, None
+
+    # 8. 尝试 PRNG 发生器（LFSR / LCG）
     if img.ndim == 2:
         prog = solve_lfsr(img)
         if prog:
@@ -317,7 +537,7 @@ def synthesize_program(img, allow_approx=False):
         if prog:
             return prog, True, None
 
-    # 6. 尝试 Tile 实例化拓扑字典
+    # 9. 尝试 Tile 实例化拓扑字典
     prog = solve_tile_map(img)
     if prog:
         return prog, True, None
