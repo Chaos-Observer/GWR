@@ -25,6 +25,9 @@ OP_PRNG_LFSR = 0x07          # [OP(1), L(u1), taps(u4), seed(u4)]
 OP_PRNG_LCG = 0x08           # [OP(1), P(u4), A(u4), C(u4), X0(u4)]
 OP_CA_1D = 0x09              # [OP(1), rule(u1), init_mode(u1), init_len(u2), init_bits]
 OP_BILINEAR = 0x0A           # [OP(1), a(i4), b(i4), c(i4), d(i4), div(u4)]  (a*x*y + b*x + c*y + d) // div
+OP_CHAOS = 0x0B              # [OP(1), model(u1), r_param(u4), x0(u4), iters(u2), post_scale(u2)]
+OP_IFS = 0x0C                # [OP(1), n_transforms(u1), iters(u4), seed(u4), transforms[a,b,c,d,e,f(i2*6)]]
+OP_COMPOSE = 0x0D            # [OP(1), mode(u1), len1(u2), code1, len2(u2), code2]
 
 class ProceduralProgram:
     def __init__(self, op, params=None, payload=b""):
@@ -101,6 +104,34 @@ class ProceduralProgram:
             return struct.pack("<BIIII", OP_PRNG_LCG,
                                self.params["P"], self.params["A"],
                                self.params["C"], self.params["X0"])
+        
+        elif self.op == OP_CHAOS:
+            # [OP(1), model(u1), r_param(u4), x0(u4), iters(u2), post_scale(u2)]
+            return struct.pack("<BBIIHH", OP_CHAOS,
+                               self.params["model"],
+                               self.params["r_param"],
+                               self.params["x0"],
+                               self.params.get("iters", 0),
+                               self.params.get("post_scale", 1))
+
+        elif self.op == OP_IFS:
+            # [OP(1), n_transforms(u1), iters(u4), seed(u4), transforms[a,b,c,d,e,f,div(i2*7)]]
+            transforms = self.params["transforms"]  # list of tuples (a, b, c, d, e, f, div)
+            n_trans = len(transforms)
+            head = struct.pack("<BBII", OP_IFS, n_trans,
+                               self.params["iters"],
+                               self.params["seed"])
+            t_bytes = bytearray()
+            for t in transforms:
+                t_bytes.extend(struct.pack("<hhhhhhi", t[0], t[1], t[2], t[3], t[4], t[5], t[6]))
+            return head + bytes(t_bytes)
+
+        elif self.op == OP_COMPOSE:
+            # [OP(1), mode(u1), len1(u2), code1, len2(u2), code2]
+            code1 = self.params["code1"]
+            code2 = self.params["code2"]
+            mode = self.params.get("mode", 0)
+            return struct.pack("<BBH", OP_COMPOSE, mode, len(code1)) + code1 + struct.pack("<H", len(code2)) + code2
         
         return self.payload
 
@@ -242,6 +273,94 @@ def execute_program(code_bytes, shape):
         # (a*x*y + b*x + c*y + d) // div
         val = (a * x * y + b * x + c_coeff * y + d_coeff) // div_val
         out = np.clip(val, 0, 255).astype(np.uint8)
+
+    elif op == OP_CHAOS:
+        # [OP(1), model(u1), r_param(u4), x0(u4), iters(u2), post_scale(u2)]
+        _, model, r_param, x0, iters, post_scale = struct.unpack("<BBIIHH", code_bytes[:14])
+        # 确定性定点运算：M = 65536
+        M = 65536
+        x = x0
+        # 预热迭代
+        for _ in range(iters):
+            if model == 0:  # Logistic: (r * x * (M - x)) // (M * 65536) 或定点形式
+                # 定点 Logistic 映射: x_{n+1} = (r * x * (M - x)) >> 16, r in [0, 4*65536] (4.0=262144)
+                x = ((r_param * x) // M * (M - x)) // M
+            elif model == 1:  # Chebyshev: T2(x) = 2*x^2 - 1, 定点: (2 * x^2 - M^2) // M
+                x = (2 * x * x - M * M) // M
+            elif model == 2:  # Tent:
+                x = (r_param * (M // 2 - abs(x - M // 2))) // (M // 2)
+
+        # 连续生成 h * w 像素序列
+        total_px = h * w
+        seq = np.zeros(total_px, dtype=np.uint8)
+        for i in range(total_px):
+            if model == 0:
+                x = ((r_param * x) // M * (M - x)) // M
+            elif model == 1:
+                x = (2 * x * x - M * M) // M
+            elif model == 2:
+                x = (r_param * (M // 2 - abs(x - M // 2))) // (M // 2)
+            seq[i] = (x ^ (x >> 8)) & 0xFF
+        out = seq.reshape(h, w)
+
+    elif op == OP_IFS:
+        # [OP(1), n_trans(u1), iters(u4), seed(u4)] + transforms
+        _, n_trans, total_iters, seed = struct.unpack("<BBII", code_bytes[:10])
+        transforms = []
+        offset = 10
+        for _ in range(n_trans):
+            a, b, c_val, d, e, f, div = struct.unpack("<hhhhhhi", code_bytes[offset:offset + 16])
+            transforms.append((a, b, c_val, d, e, f, max(1, div)))
+            offset += 16
+        
+        # 纯定点坐标点追踪光栅化
+        # 使用确定性简易 LCG 选择变换分支
+        rng_state = seed
+        # 初始点 (0, 0)
+        px, py = 0, 0
+        img_canvas = np.zeros((h, w), dtype=np.uint8)
+        
+        # 预热 20 步
+        for _ in range(20):
+            rng_state = (rng_state * 1103515245 + 12345) & 0xFFFFFFFF
+            t_idx = (rng_state >> 16) % n_trans
+            a, b, c_val, d, e, f, div = transforms[t_idx]
+            npx = (a * px + b * py + e) // div
+            npy = (c_val * px + d * py + f) // div
+            px, py = npx, npy
+
+        for _ in range(total_iters):
+            rng_state = (rng_state * 1103515245 + 12345) & 0xFFFFFFFF
+            t_idx = (rng_state >> 16) % n_trans
+            a, b, c_val, d, e, f, div = transforms[t_idx]
+            npx = (a * px + b * py + e) // div
+            npy = (c_val * px + d * py + f) // div
+            px, py = npx, npy
+            # 投影到 [0, w-1] x [0, h-1]
+            ix = int(px % w)
+            iy = int(py % h)
+            if 0 <= ix < w and 0 <= iy < h:
+                img_canvas[iy, ix] = 255
+        out = img_canvas
+
+    elif op == OP_COMPOSE:
+        # [OP(1), mode(u1), len1(u2), code1, len2(u2), code2]
+        _, mode, len1 = struct.unpack("<BBH", code_bytes[:4])
+        code1 = code_bytes[4:4 + len1]
+        len2 = struct.unpack("<H", code_bytes[4 + len1:6 + len1])[0]
+        code2 = code_bytes[6 + len1:6 + len1 + len2]
+        
+        img1 = execute_program(code1, (h, w))
+        img2 = execute_program(code2, (h, w))
+        
+        if mode == 0:  # 模 256 相加
+            out = ((img1.astype(np.int32) + img2.astype(np.int32)) & 255).astype(np.uint8)
+        elif mode == 1:  # 按位异或
+            out = (img1 ^ img2).astype(np.uint8)
+        elif mode == 2:  # 模 256 相减
+            out = ((img1.astype(np.int32) - img2.astype(np.int32)) & 255).astype(np.uint8)
+        else:
+            out = img1
 
     if c == 1:
         return out

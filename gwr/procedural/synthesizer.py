@@ -20,6 +20,7 @@ from .vm import (
     OP_CONST, OP_LINEAR_GRAD, OP_RADIAL_GRAD,
     OP_TILE_MAP, OP_BIT_RULE, OP_CHECKER,
     OP_PRNG_LFSR, OP_PRNG_LCG, OP_CA_1D, OP_BILINEAR,
+    OP_CHAOS, OP_IFS, OP_COMPOSE,
     ProceduralProgram, execute_program
 )
 
@@ -438,6 +439,222 @@ def solve_lfsr(img):
     })
 
 
+def solve_chaos(img):
+    """确定性定点混沌动力学映射反解。
+    针对常用定点 Logistic / Chebyshev / Tent 映射，检验是否存在由种子生成的混沌纹理。
+    """
+    h, w = img.shape[:2]
+    total_px = h * w
+    if total_px < 16:
+        return None
+    flat = img.ravel()
+    
+    # 常用混沌定点参数库 (model, r_param, iters)
+    # model 0 (Logistic): r=262144 (4.0), r=255590 (3.9), r=249036 (3.8)
+    # model 1 (Chebyshev): r=65536
+    # model 2 (Tent): r=65536
+    candidates = [
+        (0, 262144, 0), (0, 262144, 10), (0, 262144, 50),
+        (0, 255590, 0), (0, 255590, 10),
+        (1, 65536, 0), (1, 65536, 10),
+        (2, 65536, 0), (2, 65536, 10),
+    ]
+    
+    # 从前几个像素推测候选 x0
+    # 由于 seq[0] = (x0 ^ (x0 >> 8)) & 0xFF，高 8 位 x0_hi 遍历 0..255 即可推导出精确的 x0
+    p0 = int(flat[0])
+    x0_candidates = set()
+    for hi in range(256):
+        lo = p0 ^ hi
+        x0_val = (hi << 8) | lo
+        x0_candidates.add(x0_val)
+        
+    M = 65536
+    test_len = min(total_px, 64)
+    for model, r_param, iters in candidates:
+        for x0 in x0_candidates:
+            # 试跑前 test_len 个像素验证
+            x = x0
+            for _ in range(iters):
+                if model == 0:
+                    x = ((r_param * x) // M * (M - x)) // M
+                elif model == 1:
+                    x = (2 * x * x - M * M) // M
+                elif model == 2:
+                    x = (r_param * (M // 2 - abs(x - M // 2))) // (M // 2)
+            
+            matched = True
+            for i in range(test_len):
+                if model == 0:
+                    x = ((r_param * x) // M * (M - x)) // M
+                elif model == 1:
+                    x = (2 * x * x - M * M) // M
+                elif model == 2:
+                    x = (r_param * (M // 2 - abs(x - M // 2))) // (M // 2)
+                if ((x ^ (x >> 8)) & 0xFF) != flat[i]:
+                    matched = False
+                    break
+            
+            if matched:
+                # 全尺寸验证
+                prog = ProceduralProgram(OP_CHAOS, {
+                    "model": model, "r_param": r_param, "x0": x0,
+                    "iters": iters, "post_scale": 1
+                })
+                rec = execute_program(prog.to_bytes(), (h, w))
+                if np.array_equal(rec, img):
+                    return prog
+
+    return None
+
+
+def solve_ifs(img):
+    """自相似仿射迭代函数系统 (IFS) 逆解检验。"""
+    h, w = img.shape[:2]
+    if img.ndim == 3 or img.size < 64:
+        return None
+    u = np.unique(img)
+    if len(u) != 2:
+        return None
+    
+    # 常用经典 IFS 拓扑库
+    # 1. Sierpinski Gasket:
+    # T1: (w//2 * x, h//2 * y) // w
+    # 仿射变换格式: (a, b, c, d, e, f, div)
+    classic_ifs = [
+        # Sierpinski Triangle 仿射组
+        [
+            (1, 0, 0, 1, 0, 0, 2),
+            (1, 0, 0, 1, w // 2, 0, 2),
+            (1, 0, 0, 1, w // 4, h // 2, 2)
+        ]
+    ]
+    
+    for transforms in classic_ifs:
+        for iters in (10000, 25000, 50000):
+            prog = ProceduralProgram(OP_IFS, {
+                "transforms": transforms,
+                "iters": iters,
+                "seed": 42
+            })
+            rec = execute_program(prog.to_bytes(), (h, w))
+            if np.array_equal(rec, img):
+                return prog
+
+    return None
+
+
+def solve_composite(img):
+    """残差剥离复合逆向合成器（Formula ⊕ Rule ⊕ Seed）。
+    
+    遵循 MDL 原则，将复杂复合场剥离分解为：
+    - 宏观低频连续公式（Bilinear 或 LinearGrad）
+    - 离散中尺度规则结构（CA, BitRule, Checker, TileMap）
+    - 微观动力学种子（Chaos, PRNG）
+    通过模 256 复合 (mode 0/2) 或按位异或 (mode 1) 达到 100% 逐位精确还原。
+    """
+    h, w = img.shape[:2]
+    if h < 4 or w < 4 or img.ndim == 3:
+        return None
+
+    # 1. 尝试从拟合的平滑背景中剥离
+    # 构造候选平滑公式场 (LinearGrad / Bilinear)
+    bg_candidates = []
+
+    # 候选 A: 四角双线性插值连续场 (Bilinear)
+    p00 = int(img[0, 0])
+    p01 = int(img[0, -1])
+    p10 = int(img[-1, 0])
+    p11 = int(img[-1, -1])
+    y, x = np.mgrid[0:h, 0:w]
+    denom = max(1, (h - 1) * (w - 1))
+    # 双线性展开: f(x, y) = p00 + (p01 - p00)*x/(w-1) + (p10 - p00)*y/(h-1) + (p11 - p10 - p01 + p00)*x*y/denom
+    a = p11 - p10 - p01 + p00
+    b = (p01 - p00) * (h - 1)
+    c_coeff = (p10 - p00) * (w - 1)
+    d = p00 * denom
+    bg_bilinear = np.clip((a * x * y + b * x + c_coeff * y + d) // denom, 0, 255).astype(np.uint8)
+    
+    prog_bilinear = ProceduralProgram(OP_BILINEAR, {
+        "a": a, "b": b, "c": c_coeff, "d": d, "div": denom
+    })
+    bg_candidates.append((prog_bilinear, bg_bilinear))
+
+    # 候选 B: 一阶仿射梯度场 (LinearGrad)
+    diff_x = (int(img[0, -1]) - int(img[0, 0])) // max(1, w - 1)
+    diff_y = (int(img[-1, 0]) - int(img[0, 0])) // max(1, h - 1)
+    bg_linear = np.clip(diff_x * x + diff_y * y + int(img[0, 0]), 0, 255).astype(np.uint8)
+    prog_linear = ProceduralProgram(OP_LINEAR_GRAD, {
+        "ax": diff_x, "by": diff_y, "c": int(img[0, 0]), "d": 1
+    })
+    bg_candidates.append((prog_linear, bg_linear))
+
+    # 对候选背景进行剥离检验
+    # mode 0: img = (bg + rule) % 256  =>  rule = (img - bg) % 256
+    # mode 1: img = bg ^ rule          =>  rule = img ^ bg
+    # mode 2: img = (bg - rule) % 256  =>  rule = (bg - img) % 256
+    rule_solvers = [
+        solve_bit_rule,
+        solve_checker,
+        solve_ca_1d,
+        solve_tile_map,
+        solve_chaos,
+        solve_lfsr,
+        solve_lcg
+    ]
+
+    for prog_bg, bg_field in bg_candidates:
+        bg_bytes = prog_bg.to_bytes()
+
+        # 检验 Mode 0: 模 256 相加
+        res_m0 = ((img.astype(np.int32) - bg_field.astype(np.int32)) & 255).astype(np.uint8)
+        for solver in rule_solvers:
+            rule_prog = solver(res_m0)
+            if rule_prog is not None:
+                rule_bytes = rule_prog.to_bytes()
+                comp_prog = ProceduralProgram(OP_COMPOSE, {
+                    "mode": 0,
+                    "code1": bg_bytes,
+                    "code2": rule_bytes
+                })
+                # 校验往返
+                rec = execute_program(comp_prog.to_bytes(), (h, w))
+                if np.array_equal(rec, img):
+                    return comp_prog
+
+        # 检验 Mode 1: 按位异或
+        res_m1 = (img ^ bg_field).astype(np.uint8)
+        for solver in rule_solvers:
+            rule_prog = solver(res_m1)
+            if rule_prog is not None:
+                rule_bytes = rule_prog.to_bytes()
+                comp_prog = ProceduralProgram(OP_COMPOSE, {
+                    "mode": 1,
+                    "code1": bg_bytes,
+                    "code2": rule_bytes
+                })
+                rec = execute_program(comp_prog.to_bytes(), (h, w))
+                if np.array_equal(rec, img):
+                    return comp_prog
+
+        # 检验 Mode 2: 模 256 相减
+        res_m2 = ((bg_field.astype(np.int32) - img.astype(np.int32)) & 255).astype(np.uint8)
+        for solver in rule_solvers:
+            rule_prog = solver(res_m2)
+            if rule_prog is not None:
+                rule_bytes = rule_prog.to_bytes()
+                comp_prog = ProceduralProgram(OP_COMPOSE, {
+                    "mode": 2,
+                    "code1": bg_bytes,
+                    "code2": rule_bytes
+                })
+                rec = execute_program(comp_prog.to_bytes(), (h, w))
+                if np.array_equal(rec, img):
+                    return comp_prog
+
+    return None
+
+
 def solve_lcg(img):
     """线性同余发生器（LCG）状态与参数反解"""
     h, w = img.shape[:2]
@@ -539,6 +756,21 @@ def synthesize_program(img, allow_approx=False):
 
     # 9. 尝试 Tile 实例化拓扑字典
     prog = solve_tile_map(img)
+    if prog:
+        return prog, True, None
+
+    # 10. 尝试混沌映射动力学种子 (Chaos Map)
+    prog = solve_chaos(img)
+    if prog:
+        return prog, True, None
+
+    # 11. 尝试自相似迭代函数系统 (IFS)
+    prog = solve_ifs(img)
+    if prog:
+        return prog, True, None
+
+    # 12. 尝试多层公式-规则-种子复合逆向分解 (Peeling Compose)
+    prog = solve_composite(img)
     if prog:
         return prog, True, None
 

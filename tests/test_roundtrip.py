@@ -344,12 +344,69 @@ def test_procedural_engine_roundtrip():
     assert len(blob_bi) < 100
 
 
+def test_seed_rule_formula_roundtrip():
+    """全尺度种子-规则-公式体系（Seed-Rule-Formula）及多层级残差剥离复合（OP_COMPOSE）往返与压缩验证。"""
+    from gwr import v3
+    from gwr.procedural.vm import (
+        ProceduralProgram, OP_CHAOS, OP_IFS, OP_COMPOSE,
+        OP_BILINEAR, OP_CHECKER, execute_program
+    )
+
+    # 1. 微观确定性动力学种子映射 (Chaos Map) 32x32
+    # Logistic map (model=0)
+    prog_chaos = ProceduralProgram(OP_CHAOS, {
+        "model": 0, "r_param": 262144, "x0": 23456, "iters": 0, "post_scale": 1
+    })
+    chaos_img = execute_program(prog_chaos.to_bytes(), (32, 32))
+    blob_chaos = v3.wither(chaos_img)
+    rec_chaos = v3.grow(blob_chaos)
+    assert (rec_chaos == chaos_img).all()
+    assert len(blob_chaos) < 100  # 1024 字节压缩至几十字节
+
+    # 2. 中尺度结构文法自相似分形 (IFS 迭代函数系统) 48x48
+    # Sierpinski 仿射变换系
+    sierp_transforms = [
+        (1, 0, 0, 1, 0, 0, 2),
+        (1, 0, 0, 1, 24, 0, 2),
+        (1, 0, 0, 1, 12, 24, 2),
+    ]
+    prog_ifs = ProceduralProgram(OP_IFS, {
+        "n_trans": 3,
+        "iters": 5000,
+        "seed": 123456,
+        "transforms": sierp_transforms
+    })
+    ifs_img = execute_program(prog_ifs.to_bytes(), (48, 48))
+    blob_ifs = v3.wither(ifs_img)
+    rec_ifs = v3.grow(blob_ifs)
+    assert (rec_ifs == ifs_img).all()
+    assert len(blob_ifs) < 100
+
+    # 3. 跨层级多尺度残差剥离复合 (Formula ⊕ Rule / Data = Bilinear + Checker) 32x32
+    prog_bg = ProceduralProgram(OP_BILINEAR, {
+        "a": 0, "b": 2, "c": 3, "d": 20, "div": 1
+    })
+    prog_rule = ProceduralProgram(OP_CHECKER, {
+        "period_y": 4, "period_x": 4, "c0": 0, "c1": 50
+    })
+    bg_field = execute_program(prog_bg.to_bytes(), (32, 32))
+    rule_field = execute_program(prog_rule.to_bytes(), (32, 32))
+    # 复合图像：背景连续解析场 + 离散结构晶格规则 (模 256 加法)
+    comp_img = ((bg_field.astype(int) + rule_field.astype(int)) & 255).astype(np.uint8)
+
+    blob_comp = v3.wither(comp_img)
+    rec_comp = v3.grow(blob_comp)
+    # 逐位无损验证
+    assert (rec_comp == comp_img).all()
+    assert len(blob_comp) < 120  # 复合后依然为极短符号程序表达
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
                test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip,
                test_set_roundtrip, test_set_mixed_roundtrip,
                test_u16_gray_roundtrip, test_u16_color_roundtrip, test_12bit_roundtrip,
-               test_procedural_engine_roundtrip):
+               test_procedural_engine_roundtrip, test_seed_rule_formula_roundtrip):
         fn()
         print("ok", fn.__name__)
