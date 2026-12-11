@@ -401,12 +401,106 @@ def test_seed_rule_formula_roundtrip():
     assert len(blob_comp) < 120  # 复合后依然为极短符号程序表达
 
 
+def test_scale_and_extreme_types_roundtrip():
+    """扩大数据类型与量级全方位测试：
+    1. 极端小尺寸与非对齐边缘尺寸 (1x1, 1x7, 7x1, 3x5, 101x103 质数尺寸)
+    2. 兆像素级高分辨率大尺度数据 (512x512, 1024x1024 百万像素级)
+    3. 全色域高动态范围 (HDR) 16-bit 灰度与 RGB (含 0 与 65535 极限极值、非平稳渐变)
+    4. 12-bit 医学/传感器 RAW 数据 (0..4095) 非对齐尺寸往返
+    5. 大尺度结构与高熵噪声复合数据（验证程序化宏观剥离 + 微观残差无损还原）
+    """
+    from gwr import v3
+
+    # 1. 极端小尺寸与非 2 幂奇质数尺寸 (1x1, 1x7, 7x1, 101x103)
+    tiny_imgs = [
+        np.array([[42]], dtype=np.uint8),
+        np.array([[10, 20, 30, 40, 50, 60, 70]], dtype=np.uint8),
+        np.array([[5], [15], [25], [35], [45]], dtype=np.uint8),
+        np.arange(15, dtype=np.uint8).reshape((3, 5)),
+    ]
+    for img in tiny_imgs:
+        blob = v3.wither(img)
+        rec = v3.grow(blob)
+        assert rec.shape == img.shape and (rec == img).all(), f"Tiny shape failed: {img.shape}"
+
+    # 奇质数尺寸 101x103 (无法整除 2, 4, 8, 16 等常见分块)
+    y_odd, x_odd = np.mgrid[0:101, 0:103]
+    odd_prime_img = np.clip(np.rint(128 + 100 * np.sin(x_odd / 11) * np.cos(y_odd / 13)), 0, 255).astype(np.uint8)
+    blob_odd = v3.wither(odd_prime_img)
+    rec_odd = v3.grow(blob_odd)
+    assert rec_odd.shape == odd_prime_img.shape and (rec_odd == odd_prime_img).all()
+
+    # 2. 16-bit HDR 高动态范围与极值边界测试 (含 0 和 65535，97x89 质数尺寸 RGB)
+    y_hdr, x_hdr = np.mgrid[0:97, 0:89]
+    hdr_base = np.clip((x_hdr * 600 + y_hdr * 550), 0, 65535).astype(np.uint16)
+    hdr_rgb = np.stack([
+        hdr_base,
+        (65535 - hdr_base).astype(np.uint16),
+        ((hdr_base // 2) ^ 0xAAAA).astype(np.uint16)
+    ], axis=-1)
+    # 强制注入边界极值
+    hdr_rgb[0, 0] = [0, 0, 0]
+    hdr_rgb[-1, -1] = [65535, 65535, 65535]
+    hdr_rgb[0, -1] = [0, 65535, 32768]
+    blob_hdr = v3.wither(hdr_rgb)
+    rec_hdr = v3.grow(blob_hdr)
+    assert rec_hdr.dtype == np.uint16
+    assert rec_hdr.shape == hdr_rgb.shape
+    assert (rec_hdr == hdr_rgb).all()
+
+    # 3. 12-bit RAW 工业/医学传感器数据 (127x131 奇质数尺寸)
+    y_raw, x_raw = np.mgrid[0:127, 0:131]
+    raw_12b = np.clip(np.rint(2048 + 1800 * np.cos(x_raw / 14) * np.sin(y_raw / 17)), 0, 4095).astype(np.uint16)
+    raw_12b[0, 0], raw_12b[-1, -1] = 0, 4095
+    blob_raw = v3.wither(raw_12b)
+    rec_raw = v3.grow(blob_raw)
+    assert rec_raw.dtype == np.uint16 and (rec_raw == raw_12b).all()
+    assert blob_raw[4] == 12  # 精确识别记录 12-bit 原生位深
+
+    # 4. 兆像素级高分辨率大尺度数据 (512x512 结构公式场 / 1024x1024 百万像素级分形规则场)
+    # 4.1 512x512 仿射渐变场（原始 262,144 字节）
+    y_512, x_512 = np.mgrid[0:512, 0:512]
+    large_grad = ((x_512 * 3 + y_512 * 5 + 17) & 255).astype(np.uint8)
+    blob_large = v3.wither(large_grad)
+    rec_large = v3.grow(blob_large)
+    assert (rec_large == large_grad).all()
+    # 262 KB 压制为不到 100 字节的程序符号，压缩比 > 2600:1
+    assert len(blob_large) < 100
+
+    # 4.2 1024x1024 百万像素级 Sierpinski 自相似结构晶格场（原始 1,048,576 字节）
+    y_1m, x_1m = np.mgrid[0:1024, 0:1024]
+    mega_sierp = np.where((x_1m & y_1m) == 0, 255, 0).astype(np.uint8)
+    blob_mega = v3.wither(mega_sierp)
+    rec_mega = v3.grow(blob_mega)
+    assert rec_mega.shape == mega_sierp.shape and (rec_mega == mega_sierp).all()
+    # 1 MB 原始位图压制为不到 100 字节，压缩比 > 10000:1！
+    assert len(blob_mega) < 100
+
+    # 5. 大尺度结构与高熵噪声复合数据（512x512）：公式宏观场 + 局部随机扰动
+    # 验证在非纯符号场景下，引擎自动残差解耦与通用无损编码的无缝平滑回退
+    rng = np.random.default_rng(999)
+    smooth_bg = ((x_512 * 2 + y_512 * 2) & 255).astype(np.uint8)
+    sparse_noise = np.zeros((512, 512), dtype=np.uint8)
+    # 在 100 个随机位置注入稀疏噪声点
+    ry = rng.integers(0, 512, 100)
+    rx = rng.integers(0, 512, 100)
+    sparse_noise[ry, rx] = rng.integers(1, 255, 100, dtype=np.uint8)
+    noisy_composite = (smooth_bg ^ sparse_noise).astype(np.uint8)
+
+    blob_comp = v3.wither(noisy_composite)
+    rec_comp = v3.grow(blob_comp)
+    assert (rec_comp == noisy_composite).all()
+    # 残差稀疏，体积应显著小于未处理的纯白噪声
+    assert len(blob_comp) < noisy_composite.size * 0.2
+
+
 if __name__ == "__main__":
     for fn in (test_transforms, test_lossless_all_modes, test_lossy, test_near_lossless_bound,
                test_v3_preproc, test_predbank, test_spatial_bank_switch,
                test_spatial_ctxbank_roundtrip, test_spatial_twopass_roundtrip,
                test_set_roundtrip, test_set_mixed_roundtrip,
                test_u16_gray_roundtrip, test_u16_color_roundtrip, test_12bit_roundtrip,
-               test_procedural_engine_roundtrip, test_seed_rule_formula_roundtrip):
+               test_procedural_engine_roundtrip, test_seed_rule_formula_roundtrip,
+               test_scale_and_extreme_types_roundtrip):
         fn()
         print("ok", fn.__name__)

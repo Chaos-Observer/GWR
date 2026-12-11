@@ -10,3 +10,11 @@ venv/
 .trae/
 .idea/
 *.gwr
+*.gwr1
+*.s4ka
+
+# Generated outputs & experiment artifacts
+output_comparisons/
+output_structure_4k/
+experiments/artifacts/
+test_small_recon.jpg
